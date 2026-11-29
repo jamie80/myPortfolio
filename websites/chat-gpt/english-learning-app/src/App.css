@@ -910,3 +910,25 @@ footer {
   align-items: center;
   justify-content: center;
 }
+
+.back-to-levels-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #435bd2;
+  color: white;
+  border: none;
+  border-radius: 16px;
+  padding: 12px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: 20px;
+}
+
+.back-to-levels-button:hover {
+  background: #3049bd;
+  transform: scale(1.05);
+}

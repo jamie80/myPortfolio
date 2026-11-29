@@ -20,35 +20,79 @@ const categoryColors = [
   { background: "#f4ebdf", border: "#d8c0a1" },
 ];
 
+const levels = [
+  {
+    number: 1,
+    name: "Beginner",
+    description: "Let's start learning!",
+    emoji: "🌱",
+  },
+  {
+    number: 2,
+    name: "Elementary",
+    description: "Build your vocabulary!",
+    emoji: "🌼",
+  },
+  {
+    number: 3,
+    name: "Pre-Intermediate",
+    description: "Learn more every day!",
+    emoji: "🚀",
+  },
+  {
+    number: 4,
+    name: "Intermediate",
+    description: "Grow your English skills!",
+    emoji: "⭐",
+  },
+  {
+    number: 5,
+    name: "Upper-Intermediate",
+    description: "Challenge yourself!",
+    emoji: "🏆",
+  },
+  {
+    number: 6,
+    name: "Advanced",
+    description: "Master English!",
+    emoji: "🎓",
+  },
+];
+
 const categories: {
   name: CategoryName;
   emoji: string;
   colorIndex: number;
   description: string;
+  level: number;
 }[] = [
   {
     name: "Animals",
     emoji: "🦁",
     colorIndex: 0,
     description: "Meet the animals!",
+    level: 1,
   },
   {
     name: "Food",
     emoji: "🍓",
     colorIndex: 1,
     description: "Yummy English words!",
+    level: 1,
   },
   {
     name: "Colors",
     emoji: "🎨",
     colorIndex: 2,
     description: "Discover the colors!",
+    level: 1,
   },
   {
     name: "Numbers",
     emoji: "🔢",
     colorIndex: 3,
     description: "Count in English!",
+    level: 1,
   },
 ];
 
@@ -147,7 +191,11 @@ function App() {
   const [showLearning, setShowLearning] = useState(false);
   const [selectedCategory, setSelectedCategory] =
     useState<CategoryName>("Animals");
+  const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
   const currentItems = categoryItems[selectedCategory];
+  const visibleCategories = categories.filter(
+    (category) => category.level === selectedLevel,
+  );
 
   const currentCategory = categories.find(
     (category) => category.name === selectedCategory,
@@ -296,6 +344,7 @@ function App() {
               className="back-button"
               onClick={() => {
                 setShowLearning(false);
+                setSelectedLevel(null);
 
                 resetQuiz();
 
@@ -632,32 +681,60 @@ function App() {
       <section className="welcome">
         <div>
           <h1>Let's learn English!</h1>
-          <p>Choose a category and start learning.</p>
+          <p>Choose your learning level.</p>
         </div>
         <div className="welcome-emoji">📚</div>
       </section>
 
       <section className="categories">
-        <h2>Choose your topic</h2>
+        <h2>Choose your level</h2>
+        {selectedLevel !== null && (
+          <button
+            className="back-to-levels-button"
+            onClick={() => setSelectedLevel(null)}
+          >
+            ← Back to levels
+          </button>
+        )}
 
         <div className="category-grid">
-          {categories.map((category) => (
-            <article
-              className="category-card"
-              style={{
-                backgroundColor: categoryColors[category.colorIndex].background,
-                borderColor: categoryColors[category.colorIndex].border,
-              }}
-              key={category.name}
-              onClick={() => {
-                setSelectedCategory(category.name);
-                setShowLearning(true);
-              }}
-            >
-              <div className="category-emoji">{category.emoji}</div>
-              <h3>{category.name}</h3>
-            </article>
-          ))}
+          {selectedLevel === null
+            ? levels.map((level) => (
+                <article
+                  className="category-card"
+                  style={{
+                    backgroundColor:
+                      categoryColors[level.number - 1].background,
+                    borderColor: categoryColors[level.number - 1].border,
+                  }}
+                  key={level.number}
+                  onClick={() => {
+                    setSelectedLevel(level.number);
+                  }}
+                >
+                  <div className="category-emoji">{level.emoji}</div>
+                  <h3>Level {level.number}</h3>
+                  <p>{level.name}</p>
+                </article>
+              ))
+            : visibleCategories.map((category) => (
+                <article
+                  className="category-card"
+                  style={{
+                    backgroundColor:
+                      categoryColors[category.colorIndex].background,
+                    borderColor: categoryColors[category.colorIndex].border,
+                  }}
+                  key={category.name}
+                  onClick={() => {
+                    setSelectedCategory(category.name);
+                    setShowLearning(true);
+                  }}
+                >
+                  <div className="category-emoji">{category.emoji}</div>
+                  <h3>{category.name}</h3>
+                </article>
+              ))}
         </div>
       </section>
 
