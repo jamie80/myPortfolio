@@ -203,7 +203,7 @@ footer {
 /* ANIMALS LEARNING PAGE */
 
 .learning-page {
-  padding: 20px 0;
+  padding: 0;
 }
 
 .back-button {
@@ -243,7 +243,7 @@ footer {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 24px;
-  padding: 15px 5px;
+  padding: 0 5px 15px;
 }
 
 .word-card {
@@ -931,4 +931,45 @@ footer {
 .back-to-levels-button:hover {
   background: #3049bd;
   transform: scale(1.05);
+}
+
+.back-to-categories-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #435bd2;
+  color: white;
+  border: none;
+  border-radius: 16px;
+  padding: 12px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: 20px;
+}
+
+.back-to-categories-button:hover {
+  background: #3049bd;
+  transform: scale(1.05);
+}
+
+.categories-heading {
+  text-align: center;
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.categories-heading h1 {
+  font-size: 38px;
+  margin: 0 0 12px;
+  color: #435bd2;
+  font-weight: 700;
+}
+
+.categories-heading p {
+  font-size: 18px;
+  margin: 0;
+  color: #626e96;
 }

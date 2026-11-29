@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import "./App.css";
+import type { LearningItem, CategoryName } from "./types/category";
+import { level1Categories } from "./data/level1";
 
 const categoryColors = [
   { background: "#fff0d9", border: "#edc477" },
@@ -59,100 +61,7 @@ const levels = [
   },
 ];
 
-const categories: {
-  name: CategoryName;
-  emoji: string;
-  colorIndex: number;
-  description: string;
-  level: number;
-}[] = [
-  {
-    name: "Animals",
-    emoji: "🦁",
-    colorIndex: 0,
-    description: "Meet the animals!",
-    level: 1,
-  },
-  {
-    name: "Food",
-    emoji: "🍓",
-    colorIndex: 1,
-    description: "Yummy English words!",
-    level: 1,
-  },
-  {
-    name: "Colors",
-    emoji: "🎨",
-    colorIndex: 2,
-    description: "Discover the colors!",
-    level: 1,
-  },
-  {
-    name: "Numbers",
-    emoji: "🔢",
-    colorIndex: 3,
-    description: "Count in English!",
-    level: 1,
-  },
-];
-
-const animals = [
-  { name: "Lion", emoji: "🦁" },
-  { name: "Elephant", emoji: "🐘" },
-  { name: "Monkey", emoji: "🐵" },
-  { name: "Giraffe", emoji: "🦒" },
-  { name: "Tiger", emoji: "🐯" },
-  { name: "Zebra", emoji: "🦓" },
-  { name: "Rabbit", emoji: "🐰" },
-  { name: "Bear", emoji: "🐻" },
-];
-
-const food = [
-  { name: "Apple", emoji: "🍎" },
-  { name: "Banana", emoji: "🍌" },
-  { name: "Bread", emoji: "🍞" },
-  { name: "Cheese", emoji: "🧀" },
-  { name: "Egg", emoji: "🥚" },
-  { name: "Milk", emoji: "🥛" },
-  { name: "Pizza", emoji: "🍕" },
-  { name: "Strawberry", emoji: "🍓" },
-];
-
-const colors = [
-  { name: "Red", emoji: "🟥" },
-  { name: "Blue", emoji: "🟦" },
-  { name: "Green", emoji: "🟩" },
-  { name: "Yellow", emoji: "🟨" },
-  { name: "Orange", emoji: "🟧" },
-  { name: "Purple", emoji: "🟪" },
-  { name: "Black", emoji: "⬛" },
-  { name: "White", emoji: "⬜" },
-];
-
-const numbers = [
-  { name: "One", emoji: "1️⃣" },
-  { name: "Two", emoji: "2️⃣" },
-  { name: "Three", emoji: "3️⃣" },
-  { name: "Four", emoji: "4️⃣" },
-  { name: "Five", emoji: "5️⃣" },
-  { name: "Six", emoji: "6️⃣" },
-  { name: "Seven", emoji: "7️⃣" },
-  { name: "Eight", emoji: "8️⃣" },
-];
-
-type LearningItem = {
-  name: string;
-  emoji: string;
-};
-
-type CategoryName = "Animals" | "Food" | "Colors" | "Numbers";
-
-const categoryItems: Record<CategoryName, LearningItem[]> = {
-  Animals: animals,
-  Food: food,
-  Colors: colors,
-  Numbers: numbers,
-};
+const categories = level1Categories;
 
 function shuffleArray(array: number[]) {
   const shuffled = [...array];
@@ -189,19 +98,24 @@ function speakWord(word: string) {
 
 function App() {
   const [showLearning, setShowLearning] = useState(false);
-  const [selectedCategory, setSelectedCategory] =
-    useState<CategoryName>("Animals");
+  const [selectedCategory, setSelectedCategory] = useState<CategoryName | null>(
+    "Animals",
+  );
   const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
-  const currentItems = categoryItems[selectedCategory];
+  const currentItems =
+    level1Categories.find((category) => category.name === selectedCategory)
+      ?.words ?? [];
   const visibleCategories = categories.filter(
     (category) => category.level === selectedLevel,
   );
 
   const currentCategory = categories.find(
     (category) => category.name === selectedCategory,
-  )!;
+  );
 
-  const currentCategoryColor = categoryColors[currentCategory.colorIndex];
+  const currentCategoryColor = currentCategory
+    ? categoryColors[currentCategory.colorIndex]
+    : categoryColors[0];
 
   // QUIZ STATE
 
@@ -337,100 +251,41 @@ function App() {
           <div className="header-label">LEARN • PLAY • GROW</div>
         </header>
 
+        <section className="welcome">
+          <div>
+            <h1>Let's learn English!</h1>
+          </div>
+          <div className="welcome-emoji">📚</div>
+        </section>
+
         <section className="learning-page">
           <div className="learning-navigation">
-            {/* Powrót do strony głównej */}
-            <button
-              className="back-button"
-              onClick={() => {
-                setShowLearning(false);
-                setSelectedLevel(null);
-
-                resetQuiz();
-
-                resetMatch();
-              }}
-              aria-label="Back to home"
-              title="Back to home"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                width="27"
-                height="27"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M3 10.5L12 3l9 7.5" />
-                <path d="M5 9v12h14V9" />
-                <path d="M9 21v-7h6v7" />
-              </svg>
-            </button>
-
             {/* Powrót do kart */}
             {(showMatch || showMatchResults) && (
               <button
-                className="back-button"
-                onClick={() => {
-                  resetMatch();
-                }}
-                aria-label={`Back to ${selectedCategory} cards`}
-                title={`Back to ${selectedCategory} cards`}
+                className="back-to-categories-button"
+                onClick={() => resetMatch()}
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="27"
-                  height="27"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <rect x="3" y="3" width="8" height="8" rx="1" />
-                  <rect x="13" y="3" width="8" height="8" rx="1" />
-                  <rect x="3" y="13" width="8" height="8" rx="1" />
-                  <rect x="13" y="13" width="8" height="8" rx="1" />
-                </svg>
+                ← Back to words
               </button>
             )}
             {quizOrder.length > 0 && (
               <button
-                className="back-button"
-                onClick={() => {
-                  resetQuiz();
-                }}
-                aria-label={`Back to ${selectedCategory} cards`}
-                title={`Back to ${selectedCategory} cards`}
+                className="back-to-categories-button"
+                onClick={() => resetQuiz()}
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="27"
-                  height="27"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <rect x="3" y="3" width="8" height="8" rx="1" />
-                  <rect x="13" y="3" width="8" height="8" rx="1" />
-                  <rect x="3" y="13" width="8" height="8" rx="1" />
-                  <rect x="13" y="13" width="8" height="8" rx="1" />
-                </svg>
+                ← Back to words
               </button>
             )}
           </div>
 
-          {quizOrder.length === 0 && !showMatch && (
-            <>
+          {quizOrder.length === 0 && !showMatch && !showMatchResults && (
+            <div className="categories-heading">
               <h1>
                 {currentCategory?.name} {currentCategory?.emoji}
               </h1>
               <p>Learn new English words!</p>
-            </>
+            </div>
           )}
 
           {showMatch ? (
@@ -636,6 +491,17 @@ function App() {
             </div>
           ) : (
             <>
+              {!showMatch && !showMatchResults && quizOrder.length === 0 && (
+                <button
+                  className="back-to-categories-button"
+                  onClick={() => {
+                    setShowLearning(false);
+                    setSelectedCategory(null);
+                  }}
+                >
+                  ← Back to categories
+                </button>
+              )}
               <div className="word-grid">
                 {currentItems.map((item) => (
                   <article
@@ -681,13 +547,24 @@ function App() {
       <section className="welcome">
         <div>
           <h1>Let's learn English!</h1>
-          <p>Choose your learning level.</p>
         </div>
         <div className="welcome-emoji">📚</div>
       </section>
 
       <section className="categories">
-        <h2>Choose your level</h2>
+        {selectedLevel === null && (
+          <div className="categories-heading">
+            <h1>Choose your level 🎯</h1>
+            <p>Start learning English!</p>
+          </div>
+        )}
+        {selectedLevel !== null && (
+          <div className="categories-heading">
+            <h1>Level {selectedLevel} 🎯</h1>
+            <p>Choose a category</p>
+          </div>
+        )}
+
         {selectedLevel !== null && (
           <button
             className="back-to-levels-button"
