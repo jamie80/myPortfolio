@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import "./App.css";
 import type { LearningItem, CategoryName } from "./types/category";
 import { level1Categories } from "./data/level1";
+import { level2Categories } from "./data/level2";
 
 const categoryColors = [
   { background: "#fff0d9", border: "#edc477" },
@@ -61,7 +62,7 @@ const levels = [
   },
 ];
 
-const categories = level1Categories;
+const categories = [...level1Categories, ...level2Categories];
 
 function shuffleArray(array: number[]) {
   const shuffled = [...array];
@@ -85,6 +86,18 @@ function createAnswerOptions(correctItem: number, items: LearningItem[]) {
   return shuffleArray([correctItem, ...randomWrongAnswers]);
 }
 
+type LearningImageProps = {
+  item: LearningItem;
+};
+
+function LearningImage({ item }: LearningImageProps) {
+  if (item.image) {
+    return <img src={item.image} alt={item.name} />;
+  }
+
+  return <>{item.emoji}</>;
+}
+
 function speakWord(word: string) {
   const utterance = new SpeechSynthesisUtterance(word);
 
@@ -102,9 +115,13 @@ function App() {
     "Animals",
   );
   const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
+
   const currentItems =
-    level1Categories.find((category) => category.name === selectedCategory)
-      ?.words ?? [];
+    categories.find(
+      (category) =>
+        category.name === selectedCategory && category.level === selectedLevel,
+    )?.words ?? [];
+
   const visibleCategories = categories.filter(
     (category) => category.level === selectedLevel,
   );
@@ -299,7 +316,7 @@ function App() {
                   .map((itemIndex) => (
                     <div className="match-card" key={itemIndex}>
                       <div className="match-image">
-                        {currentItems[itemIndex].emoji}
+                        <LearningImage item={currentItems[itemIndex]} />
                       </div>
 
                       <div
@@ -404,7 +421,9 @@ function App() {
               </div>
 
               <div className="quiz-image">
-                {currentItems[quizOrder[questionPosition]].emoji}
+                <LearningImage
+                  item={currentItems[quizOrder[questionPosition]]}
+                />
               </div>
 
               <div className="quiz-answers">
@@ -513,7 +532,9 @@ function App() {
                     key={item.name}
                     onClick={() => speakWord(item.name)}
                   >
-                    <div className="word-emoji">{item.emoji}</div>
+                    <div className="word-emoji">
+                      <LearningImage item={item} />
+                    </div>
                     <h2>{item.name}</h2>
                   </article>
                 ))}

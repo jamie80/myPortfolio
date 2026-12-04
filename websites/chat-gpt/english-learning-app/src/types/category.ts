@@ -1,6 +1,7 @@
 export type LearningItem = {
   name: string;
-  emoji: string;
+  emoji?: string;
+  image?: string;
 };
 
 export type CategoryName =
