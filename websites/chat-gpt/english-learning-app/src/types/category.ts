@@ -1,6 +1,5 @@
 export type LearningItem = {
   name: string;
-  emoji?: string;
   image?: string;
 };
 
@@ -16,7 +15,6 @@ export type CategoryName =
 
 export type Category = {
   name: CategoryName;
-  emoji: string;
   description: string;
   level: number;
   colorIndex: number;

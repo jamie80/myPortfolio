@@ -28,37 +28,31 @@ const levels = [
     number: 1,
     name: "Beginner",
     description: "Let's start learning!",
-    emoji: "🌱",
   },
   {
     number: 2,
     name: "Elementary",
     description: "Build your vocabulary!",
-    emoji: "🌼",
   },
   {
     number: 3,
     name: "Pre-Intermediate",
     description: "Learn more every day!",
-    emoji: "🚀",
   },
   {
     number: 4,
     name: "Intermediate",
     description: "Grow your English skills!",
-    emoji: "⭐",
   },
   {
     number: 5,
     name: "Upper-Intermediate",
     description: "Challenge yourself!",
-    emoji: "🏆",
   },
   {
     number: 6,
     name: "Advanced",
     description: "Master English!",
-    emoji: "🎓",
   },
 ];
 
@@ -95,7 +89,7 @@ function LearningImage({ item }: LearningImageProps) {
     return <img src={item.image} alt={item.name} />;
   }
 
-  return <>{item.emoji}</>;
+  return <span>{item.name}</span>;
 }
 
 function speakWord(word: string) {
@@ -182,34 +176,12 @@ function App() {
       ? Math.round((correctCount / quizOrder.length) * 100)
       : 0;
 
-  const quizFace =
-    quizPercentage >= 90
-      ? "🤩"
-      : quizPercentage >= 75
-        ? "🙂"
-        : quizPercentage >= 60
-          ? "😐"
-          : quizPercentage >= 40
-            ? "🙁"
-            : "😢";
-
   const matchTotalAttempts = matchCorrectCount + matchIncorrectCount;
 
   const matchPercentage =
     matchTotalAttempts > 0
       ? Math.round((matchCorrectCount / matchTotalAttempts) * 100)
       : 0;
-
-  const matchFace =
-    matchPercentage >= 90
-      ? "🤩"
-      : matchPercentage >= 75
-        ? "🙂"
-        : matchPercentage >= 60
-          ? "😐"
-          : matchPercentage >= 40
-            ? "🙁"
-            : "😢";
 
   const startQuiz = () => {
     const randomOrder = shuffleArray(currentItems.map((_, index) => index));
@@ -272,7 +244,6 @@ function App() {
           <div>
             <h1>Let's learn English!</h1>
           </div>
-          <div className="welcome-emoji">📚</div>
         </section>
 
         <section className="learning-page">
@@ -298,9 +269,7 @@ function App() {
 
           {quizOrder.length === 0 && !showMatch && !showMatchResults && (
             <div className="categories-heading">
-              <h1>
-                {currentCategory?.name} {currentCategory?.emoji}
-              </h1>
+              <h1>{currentCategory?.name}</h1>
               <p>Learn new English words!</p>
             </div>
           )}
@@ -382,7 +351,9 @@ function App() {
             </div>
           ) : showMatchResults ? (
             <div className="summary">
-              <div className="summary-emoji">{matchFace}</div>
+              <div className="summary-rating">
+                {matchPercentage >= 60 ? "★" : "☆"}
+              </div>
 
               <div className="summary-percentage">
                 <strong>{matchPercentage}%</strong>
@@ -488,7 +459,9 @@ function App() {
             </div>
           ) : quizOrder.length > 0 ? (
             <div className="summary">
-              <div className="summary-emoji">{quizFace}</div>
+              <div className="summary-rating">
+                {quizPercentage >= 60 ? "★" : "☆"}
+              </div>
 
               <div className="summary-stats">
                 <div>
@@ -532,7 +505,7 @@ function App() {
                     key={item.name}
                     onClick={() => speakWord(item.name)}
                   >
-                    <div className="word-emoji">
+                    <div className="word-image">
                       <LearningImage item={item} />
                     </div>
                     <h2>{item.name}</h2>
@@ -569,7 +542,6 @@ function App() {
         <div>
           <h1>Let's learn English!</h1>
         </div>
-        <div className="welcome-emoji">📚</div>
       </section>
 
       <section className="categories">
@@ -610,7 +582,6 @@ function App() {
                     setSelectedLevel(level.number);
                   }}
                 >
-                  <div className="category-emoji">{level.emoji}</div>
                   <h3>Level {level.number}</h3>
                   <p>{level.name}</p>
                 </article>
@@ -629,7 +600,6 @@ function App() {
                     setShowLearning(true);
                   }}
                 >
-                  <div className="category-emoji">{category.emoji}</div>
                   <h3>{category.name}</h3>
                 </article>
               ))}

@@ -3,7 +3,6 @@ import type { Category } from "../types/category";
 export const level2Categories: Category[] = [
   {
     name: "Animals",
-    emoji: "🐾",
     description: "Wild animals",
     level: 2,
     colorIndex: 0,
