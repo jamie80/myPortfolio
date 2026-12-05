@@ -13,8 +13,8 @@ export const level2Categories: Category[] = [
       { name: "Crocodile", image: "/images/level2/Crocodile.webp" },
       { name: "Fox", image: "/images/level2/Fox.webp" },
       { name: "Penguin", image: "/images/level2/Penguin.webp" },
-      { name: "Squirrel" },
-      { name: "Camel" },
+      { name: "Squirrel", image: "/images/level2/Squirrel.webp" },
+      { name: "Camel", image: "/images/level2/Camel.webp" },
     ],
   },
 ];
