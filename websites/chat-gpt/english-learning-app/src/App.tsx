@@ -28,31 +28,37 @@ const levels = [
     number: 1,
     name: "Beginner",
     description: "Let's start learning!",
+    image: "/images/levels/level1-lion.webp",
   },
   {
     number: 2,
     name: "Elementary",
     description: "Build your vocabulary!",
+    image: "/images/levels/level2-elephant.webp",
   },
   {
     number: 3,
     name: "Pre-Intermediate",
     description: "Learn more every day!",
+    image: "/images/levels/level3-dolphin.webp",
   },
   {
     number: 4,
     name: "Intermediate",
     description: "Grow your English skills!",
+    image: "/images/levels/level4-rocket.webp",
   },
   {
     number: 5,
     name: "Upper-Intermediate",
     description: "Challenge yourself!",
+    image: "/images/levels/level5-owl.webp",
   },
   {
     number: 6,
     name: "Advanced",
     description: "Master English!",
+    image: "/images/levels/level6-trophy.webp",
   },
 ];
 
@@ -582,6 +588,7 @@ function App() {
                     setSelectedLevel(level.number);
                   }}
                 >
+                  <img className="level-image" src={level.image} alt="" />
                   <h3>Level {level.number}</h3>
                   <p>{level.name}</p>
                 </article>

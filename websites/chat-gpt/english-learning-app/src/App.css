@@ -124,6 +124,16 @@ body {
   transform: scale(0.98);
 }
 
+/* Level illustrations */
+
+.level-image {
+  display: block;
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  margin: 0 auto 8px;
+}
+
 /* Category name */
 
 .category-card h3 {
@@ -235,7 +245,8 @@ footer {
   background: #fff0d9;
   border: 2px solid #f5d9ad;
   border-radius: 20px;
-  padding: 25px 15px 22px;
+  padding: 12px;
+  height: 190px;
   text-align: center;
   box-shadow: 0 5px 15px rgba(40, 50, 90, 0.12);
   display: flex;
