@@ -607,6 +607,13 @@ function App() {
                     setShowLearning(true);
                   }}
                 >
+                  {category.image && (
+                    <img
+                      className="category-image"
+                      src={category.image}
+                      alt=""
+                    />
+                  )}
                   <h3>{category.name}</h3>
                 </article>
               ))}

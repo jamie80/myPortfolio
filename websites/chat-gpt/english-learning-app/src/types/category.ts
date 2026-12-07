@@ -18,5 +18,6 @@ export type Category = {
   description: string;
   level: number;
   colorIndex: number;
+  image?: string;
   words: LearningItem[];
 };
