@@ -644,6 +644,14 @@ footer {
   cursor: default;
 }
 
+.listen-choose-answers img {
+  display: block;
+  width: 100%;
+  max-width: 140px;
+  height: 100px;
+  object-fit: contain;
+}
+
 @media (max-width: 600px) {
   .quiz-answers {
     gap: 12px;
@@ -818,6 +826,12 @@ footer {
   background: #e1f6e9;
   border-color: #a8d8b8;
   color: #267548;
+}
+
+.listen-choose-button {
+  background: #eee5ff;
+  border-color: #c5adeb;
+  color: #68479a;
 }
 
 .game-button:hover {

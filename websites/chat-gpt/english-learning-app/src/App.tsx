@@ -145,6 +145,16 @@ function App() {
   const [correctCount, setCorrectCount] = useState(0);
   const [incorrectCount, setIncorrectCount] = useState(0);
 
+  // LISTEN & CHOOSE STATE
+  const [listenChooseOrder, setListenChooseOrder] = useState<number[]>([]);
+  const [listenChoosePosition, setListenChoosePosition] = useState(0);
+  const [listenChooseOptions, setListenChooseOptions] = useState<number[][]>([]);
+  const [listenChooseSelectedAnswer, setListenChooseSelectedAnswer] =
+    useState<number | null>(null);
+  const [listenChooseCorrectCount, setListenChooseCorrectCount] = useState(0);
+  const [listenChooseIncorrectCount, setListenChooseIncorrectCount] =
+    useState(0);
+
   const [showMatch, setShowMatch] = useState(false);
   const [matchOrder, setMatchOrder] = useState<number[]>([]);
   const [matchRound, setMatchRound] = useState(0);
@@ -162,6 +172,15 @@ function App() {
     setSelectedAnswer(null);
     setCorrectCount(0);
     setIncorrectCount(0);
+  };
+
+  const resetListenChoose = () => {
+    setListenChooseOrder([]);
+    setListenChoosePosition(0);
+    setListenChooseOptions([]);
+    setListenChooseSelectedAnswer(null);
+    setListenChooseCorrectCount(0);
+    setListenChooseIncorrectCount(0);
   };
 
   const resetMatch = () => {
@@ -200,6 +219,53 @@ function App() {
 
     setAnswerOptions(createAnswerOptions(randomOrder[0], currentItems));
   };
+
+  const startListenChoose = () => {
+    const questionCount = Math.min(8, currentItems.length);
+    const randomOrder = shuffleArray(
+      currentItems.map((_, index) => index),
+    ).slice(0, questionCount);
+
+    setListenChooseOrder(randomOrder);
+    setListenChoosePosition(0);
+    setListenChooseOptions(
+      randomOrder.map((correctItem) =>
+        createAnswerOptions(correctItem, currentItems),
+      ),
+    );
+    setListenChooseSelectedAnswer(null);
+    setListenChooseCorrectCount(0);
+    setListenChooseIncorrectCount(0);
+  };
+
+  const chooseListenChooseAnswer = (answer: number) => {
+    if (
+      listenChooseSelectedAnswer !== null ||
+      listenChooseOrder.length === 0 ||
+      listenChoosePosition >= listenChooseOrder.length
+    ) {
+      return;
+    }
+
+    setListenChooseSelectedAnswer(answer);
+
+    if (answer === listenChooseOrder[listenChoosePosition]) {
+      setListenChooseCorrectCount((count) => count + 1);
+    } else {
+      setListenChooseIncorrectCount((count) => count + 1);
+    }
+  };
+
+  useEffect(() => {
+    if (listenChooseSelectedAnswer === null) return;
+
+    const timer = setTimeout(() => {
+      setListenChoosePosition((position) => position + 1);
+      setListenChooseSelectedAnswer(null);
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [listenChooseSelectedAnswer]);
 
   useEffect(() => {
     if (!showMatch || !matchRoundComplete) {
@@ -271,9 +337,20 @@ function App() {
                 ← Back to words
               </button>
             )}
+            {listenChooseOrder.length > 0 && (
+              <button
+                className="back-to-categories-button"
+                onClick={resetListenChoose}
+              >
+                ← Back to words
+              </button>
+            )}
           </div>
 
-          {quizOrder.length === 0 && !showMatch && !showMatchResults && (
+          {quizOrder.length === 0 &&
+            listenChooseOrder.length === 0 &&
+            !showMatch &&
+            !showMatchResults && (
             <div className="categories-heading">
               <h1>{currentCategory?.name}</h1>
               <p>Learn new English words!</p>
@@ -373,6 +450,96 @@ function App() {
                 }}
               >
                 PLAY AGAIN ↻
+              </button>
+            </div>
+          ) : listenChooseOrder.length > 0 &&
+            listenChoosePosition < listenChooseOrder.length ? (
+            <div className="quiz listen-choose-game">
+              <div className="quiz-progress-container">
+                <div className="quiz-progress-counter">
+                  {listenChoosePosition + 1} / {listenChooseOrder.length}
+                </div>
+                <div className="quiz-progress">
+                  <div
+                    className="quiz-progress-fill"
+                    style={{
+                      width: `${((listenChoosePosition + 1) / listenChooseOrder.length) * 100}%`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              <button
+                className="listen-icon-button"
+                type="button"
+                aria-label="Play the word"
+                onClick={() =>
+                  speakWord(
+                    currentItems[listenChooseOrder[listenChoosePosition]].name,
+                  )
+                }
+              >
+                {"\u{1F50A}"}
+              </button>
+
+              <div className="quiz-answers listen-choose-answers">
+                {(listenChooseOptions[listenChoosePosition] ?? []).map(
+                  (itemIndex) => {
+                    const correctItem =
+                      listenChooseOrder[listenChoosePosition];
+                    const answerClass =
+                      listenChooseSelectedAnswer === null
+                        ? ""
+                        : itemIndex === correctItem
+                          ? "correct"
+                          : itemIndex === listenChooseSelectedAnswer
+                            ? "incorrect"
+                            : "";
+
+                    return (
+                      <button
+                        key={itemIndex}
+                        type="button"
+                        className={answerClass}
+                        disabled={listenChooseSelectedAnswer !== null}
+                        onClick={() => chooseListenChooseAnswer(itemIndex)}
+                        aria-label={currentItems[itemIndex].name}
+                      >
+                        <LearningImage item={currentItems[itemIndex]} />
+                      </button>
+                    );
+                  },
+                )}
+              </div>
+
+            </div>
+          ) : listenChooseOrder.length > 0 ? (
+            <div className="summary">
+              <div className="summary-rating">
+                {listenChooseCorrectCount >= 5 ? "\u2605" : "\u2606"}
+              </div>
+              <div className="summary-stats">
+                <div>
+                  <span>{"\u2713"}</span>
+                  <strong>{listenChooseCorrectCount}</strong>
+                </div>
+                <div>
+                  <span>{"\u2715"}</span>
+                  <strong>{listenChooseIncorrectCount}</strong>
+                </div>
+              </div>
+              <div className="summary-percentage">
+                <strong>
+                  {Math.round(
+                    (listenChooseCorrectCount / listenChooseOrder.length) * 100,
+                  )}%
+                </strong>
+              </div>
+              <button
+                className="start-learning-button"
+                onClick={startListenChoose}
+              >
+                PLAY AGAIN {"\u21bb"}
               </button>
             </div>
           ) : quizOrder.length > 0 && questionPosition < quizOrder.length ? (
@@ -489,7 +656,10 @@ function App() {
             </div>
           ) : (
             <>
-              {!showMatch && !showMatchResults && quizOrder.length === 0 && (
+              {!showMatch &&
+                !showMatchResults &&
+                quizOrder.length === 0 &&
+                listenChooseOrder.length === 0 && (
                 <button
                   className="back-to-categories-button"
                   onClick={() => {
@@ -528,6 +698,12 @@ function App() {
                   onClick={startMatch}
                 >
                   🔗 MATCH
+                </button>
+                <button
+                  className="game-button listen-choose-button"
+                  onClick={startListenChoose}
+                >
+                  LISTEN &amp; CHOOSE
                 </button>
               </div>
             </>
