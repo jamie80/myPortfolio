@@ -303,14 +303,9 @@ function App() {
       <main className="app">
         <header className="header">
           <img
-            className="logo logo-main"
+            className="logo"
             src="/images/brand/kedumi-logo-main.png"
             alt="Kedumi"
-          />
-          <img
-            className="logo logo-compact"
-            src="/images/brand/kedumi-logo-compact.webp"
-            alt="Kedumi owl eyes"
           />
         </header>
 
@@ -713,14 +708,9 @@ function App() {
     <main className={selectedLevel === null ? "app app-home" : "app"}>
       <header className="header">
         <img
-          className="logo logo-main"
+          className="logo"
           src="/images/brand/kedumi-logo-main.png"
           alt="Kedumi"
-        />
-        <img
-          className="logo logo-compact"
-          src="/images/brand/kedumi-logo-compact.webp"
-          alt="Kedumi owl eyes"
         />
       </header>
 
