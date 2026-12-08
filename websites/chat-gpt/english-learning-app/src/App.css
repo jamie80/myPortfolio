@@ -25,46 +25,122 @@ body {
 
 .header {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
-  padding: 15px 0 30px;
+  padding: 20px 0 25px;
 }
 
 .logo {
-  font-size: 27px;
-  font-weight: bold;
-  color: #5368e8;
+  display: block;
+  width: 480px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
 }
 
-.header-label {
-  font-size: 12px;
-  font-weight: bold;
-  letter-spacing: 2px;
-  color: #8992b1;
+.logo-compact {
+  display: none;
 }
 
-/* WELCOME */
+/* HOME */
 
-.welcome {
-  background: #e4eaff;
-  border-radius: 25px;
-  padding: 35px 45px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 40px;
+body:has(.app-home) {
+  isolation: isolate;
 }
 
-.welcome h1 {
-  font-size: 38px;
-  margin: 0 0 12px;
-  color: #435bd2;
+body:has(.app-home)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 20%), rgb(255 255 255 / 20%)),
+    url("/images/backgrounds/kedumi-background.webp");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: saturate(70%);
 }
 
-.welcome p {
-  font-size: 18px;
-  margin: 0;
-  color: #626e96;
+#root:has(> .app-home) {
+  border-color: transparent;
+}
+
+.app.app-home {
+  padding-block: 12px;
+}
+
+.app-home .header {
+  padding: 0 0 32px;
+}
+
+.app-home .logo-main {
+  width: 580px;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 24px;
+  max-width: 760px;
+  margin-inline: auto;
+  justify-items: center;
+}
+
+.level-button {
+  display: block;
+  width: min(100%, 225px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 160ms ease;
+}
+
+.level-button img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.level-button:focus-visible {
+  outline: 3px solid #435bd2;
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+@media (hover: hover) {
+  .level-button:hover {
+    transform: scale(1.05);
+  }
+}
+
+.level-button:active {
+  transform: scale(0.97);
+}
+
+@media (width > 800px) {
+  .level-button {
+    max-width: clamp(145px, calc(54svh - 154px), 225px);
+  }
+}
+
+@media (max-width: 800px) {
+  .level-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 500px) {
+  .level-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-button {
+    transition: none;
+  }
 }
 
 /* CATEGORIES */
@@ -124,16 +200,6 @@ body {
   transform: scale(0.98);
 }
 
-/* Level illustrations */
-
-.level-image {
-  display: block;
-  width: 120px;
-  height: 120px;
-  object-fit: contain;
-  margin: 0 auto 8px;
-}
-
 /* Category illustrations */
 
 .category-image {
@@ -184,20 +250,14 @@ footer {
     padding: 15px;
   }
 
-  .header-label {
+  .logo-main {
     display: none;
   }
 
-  .welcome {
-    padding: 25px 20px;
-  }
-
-  .welcome h1 {
-    font-size: 27px;
-  }
-
-  .welcome p {
-    font-size: 15px;
+  .logo-compact {
+    display: block;
+    width: 180px;
+    max-width: 100%;
   }
 
   .category-grid {

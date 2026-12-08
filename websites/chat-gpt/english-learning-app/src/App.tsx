@@ -27,38 +27,32 @@ const levels = [
   {
     number: 1,
     name: "Beginner",
-    description: "Let's start learning!",
-    image: "/images/levels/level1-lion.webp",
+    image: "/images/levels/level1-owl.webp",
   },
   {
     number: 2,
     name: "Elementary",
-    description: "Build your vocabulary!",
-    image: "/images/levels/level2-elephant.webp",
+    image: "/images/levels/level2-owl.webp",
   },
   {
     number: 3,
     name: "Pre-Intermediate",
-    description: "Learn more every day!",
-    image: "/images/levels/level3-dolphin.webp",
+    image: "/images/levels/level3-owl.webp",
   },
   {
     number: 4,
     name: "Intermediate",
-    description: "Grow your English skills!",
-    image: "/images/levels/level4-rocket.webp",
+    image: "/images/levels/level4-owl.webp",
   },
   {
     number: 5,
     name: "Upper-Intermediate",
-    description: "Challenge yourself!",
     image: "/images/levels/level5-owl.webp",
   },
   {
     number: 6,
     name: "Advanced",
-    description: "Master English!",
-    image: "/images/levels/level6-trophy.webp",
+    image: "/images/levels/level6-owl.webp",
   },
 ];
 
@@ -308,15 +302,17 @@ function App() {
     return (
       <main className="app">
         <header className="header">
-          <div className="logo">🌟 English Fun!</div>
-          <div className="header-label">LEARN • PLAY • GROW</div>
+          <img
+            className="logo logo-main"
+            src="/images/brand/kedumi-logo-main.png"
+            alt="Kedumi"
+          />
+          <img
+            className="logo logo-compact"
+            src="/images/brand/kedumi-logo-compact.webp"
+            alt="Kedumi owl eyes"
+          />
         </header>
-
-        <section className="welcome">
-          <div>
-            <h1>Let's learn English!</h1>
-          </div>
-        </section>
 
         <section className="learning-page">
           <div className="learning-navigation">
@@ -714,25 +710,21 @@ function App() {
   }
 
   return (
-    <main className="app">
+    <main className={selectedLevel === null ? "app app-home" : "app"}>
       <header className="header">
-        <div className="logo">🌟 English Fun!</div>
-        <div className="header-label">LEARN • PLAY • GROW</div>
+        <img
+          className="logo logo-main"
+          src="/images/brand/kedumi-logo-main.png"
+          alt="Kedumi"
+        />
+        <img
+          className="logo logo-compact"
+          src="/images/brand/kedumi-logo-compact.webp"
+          alt="Kedumi owl eyes"
+        />
       </header>
 
-      <section className="welcome">
-        <div>
-          <h1>Let's learn English!</h1>
-        </div>
-      </section>
-
       <section className="categories">
-        {selectedLevel === null && (
-          <div className="categories-heading">
-            <h1>Choose your level 🎯</h1>
-            <p>Start learning English!</p>
-          </div>
-        )}
         {selectedLevel !== null && (
           <div className="categories-heading">
             <h1>Level {selectedLevel} 🎯</h1>
@@ -749,25 +741,20 @@ function App() {
           </button>
         )}
 
-        <div className="category-grid">
+        <div className={selectedLevel === null ? "level-grid" : "category-grid"}>
           {selectedLevel === null
             ? levels.map((level) => (
-                <article
-                  className="category-card"
-                  style={{
-                    backgroundColor:
-                      categoryColors[level.number - 1].background,
-                    borderColor: categoryColors[level.number - 1].border,
-                  }}
+                <button
+                  type="button"
+                  className="level-button"
+                  aria-label={`Level ${level.number}: ${level.name}`}
                   key={level.number}
                   onClick={() => {
                     setSelectedLevel(level.number);
                   }}
                 >
-                  <img className="level-image" src={level.image} alt="" />
-                  <h3>Level {level.number}</h3>
-                  <p>{level.name}</p>
-                </article>
+                  <img src={level.image} alt="" width={768} height={702} />
+                </button>
               ))
             : visibleCategories.map((category) => (
                 <article
@@ -796,9 +783,11 @@ function App() {
         </div>
       </section>
 
-      <footer>
-        <p>Made for curious minds 💛</p>
-      </footer>
+      {selectedLevel !== null && (
+        <footer>
+          <p>Made for curious minds 💛</p>
+        </footer>
+      )}
     </main>
   );
 }
