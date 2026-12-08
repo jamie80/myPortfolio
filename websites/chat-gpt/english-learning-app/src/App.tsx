@@ -110,11 +110,11 @@ function App() {
   );
   const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
 
-  const currentItems =
-    categories.find(
-      (category) =>
-        category.name === selectedCategory && category.level === selectedLevel,
-    )?.words ?? [];
+  const selectedCategoryData = categories.find(
+    (category) =>
+      category.name === selectedCategory && category.level === selectedLevel,
+  );
+  const currentItems = selectedCategoryData?.words ?? [];
 
   const visibleCategories = categories.filter(
     (category) => category.level === selectedLevel,
@@ -123,14 +123,6 @@ function App() {
   const categoryGridClass = useCategoryImageButtons
     ? "category-image-grid"
     : "category-grid";
-
-  const currentCategory = categories.find(
-    (category) => category.name === selectedCategory,
-  );
-
-  const currentCategoryColor = currentCategory
-    ? categoryColors[currentCategory.colorIndex]
-    : categoryColors[0];
 
   // QUIZ STATE
 
@@ -303,9 +295,53 @@ function App() {
   };
 
   if (showLearning) {
+    const games = [
+      { name: "Quiz", image: "/images/games/quiz.webp", start: startQuiz },
+      { name: "Match", image: "/images/games/match.webp", start: startMatch },
+      {
+        name: "Listen and Choose",
+        image: "/images/games/listen-and-choose.webp",
+        start: startListenChoose,
+      },
+    ];
+
+    const showWords =
+      quizOrder.length === 0 &&
+      listenChooseOrder.length === 0 &&
+      !showMatch &&
+      !showMatchResults;
+
+    const backToCategories = () => {
+      setShowLearning(false);
+      setSelectedCategory(null);
+    };
+
     return (
-      <main className="app">
+      <main className={showWords ? "app app-menu app-words" : "app"}>
         <header className="header">
+          {showWords && (
+            <nav className="image-navigation" aria-label="Learning navigation">
+              <button
+                type="button"
+                className="image-menu-button image-nav-button"
+                aria-label="Back to levels"
+                onClick={() => {
+                  backToCategories();
+                  setSelectedLevel(null);
+                }}
+              >
+                <img src="/images/navigation/home.webp" alt="" />
+              </button>
+              <button
+                type="button"
+                className="image-menu-button image-nav-button"
+                aria-label="Back to categories"
+                onClick={backToCategories}
+              >
+                <img src="/images/navigation/categories.webp" alt="" />
+              </button>
+            </nav>
+          )}
           <img
             className="logo"
             src="/images/brand/kedumi-logo-main.png"
@@ -341,16 +377,6 @@ function App() {
               </button>
             )}
           </div>
-
-          {quizOrder.length === 0 &&
-            listenChooseOrder.length === 0 &&
-            !showMatch &&
-            !showMatchResults && (
-            <div className="categories-heading">
-              <h1>{currentCategory?.name}</h1>
-              <p>Learn new English words!</p>
-            </div>
-          )}
 
           {showMatch ? (
             <div className="match-game">
@@ -650,58 +676,57 @@ function App() {
               </button>
             </div>
           ) : (
-            <>
-              {!showMatch &&
-                !showMatchResults &&
-                quizOrder.length === 0 &&
-                listenChooseOrder.length === 0 && (
-                <button
-                  className="back-to-categories-button"
-                  onClick={() => {
-                    setShowLearning(false);
-                    setSelectedCategory(null);
-                  }}
-                >
-                  ← Back to categories
-                </button>
-              )}
-              <div className="word-grid">
-                {currentItems.map((item) => (
-                  <article
-                    className="word-card"
-                    style={{
-                      backgroundColor: currentCategoryColor.background,
-                      borderColor: currentCategoryColor.border,
-                    }}
-                    key={item.name}
-                    onClick={() => speakWord(item.name)}
-                  >
-                    <div className="word-image">
-                      <LearningImage item={item} />
-                    </div>
-                    <h2>{item.name}</h2>
-                  </article>
-                ))}
-              </div>
-              <div className="game-buttons">
-                <button className="game-button quiz-button" onClick={startQuiz}>
-                  ❓ QUIZ
-                </button>
-
-                <button
-                  className="game-button match-button"
-                  onClick={startMatch}
-                >
-                  🔗 MATCH
-                </button>
-                <button
-                  className="game-button listen-choose-button"
-                  onClick={startListenChoose}
-                >
-                  LISTEN &amp; CHOOSE
-                </button>
-              </div>
-            </>
+            <div className="words-workspace">
+              <section aria-labelledby="words-heading">
+                <div className="categories-heading graphic-heading workspace-heading">
+                  <h1 id="words-heading">
+                    {selectedCategoryData?.labelImage ? (
+                      <img
+                        className="heading-label"
+                        src={selectedCategoryData.labelImage}
+                        alt={selectedCategoryData.name}
+                        width={768}
+                        height={256}
+                      />
+                    ) : (
+                      selectedCategoryData?.name
+                    )}
+                  </h1>
+                </div>
+                <div className="word-grid">
+                  {currentItems.map((item) => (
+                    <button
+                      type="button"
+                      className="image-menu-button word-pronunciation"
+                      key={item.name}
+                      onClick={() => speakWord(item.name)}
+                    >
+                      {item.image && (
+                        <span className="word-illustration">
+                          <img src={item.image} alt="" />
+                        </span>
+                      )}
+                      <span className="word-name-plaque">{item.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+              <section aria-label="Games">
+                <div className="game-buttons">
+                  {games.map((game) => (
+                    <button
+                      type="button"
+                      className="image-menu-button"
+                      aria-label={game.name}
+                      key={game.name}
+                      onClick={game.start}
+                    >
+                      <img src={game.image} alt="" width={768} height={256} />
+                    </button>
+                  ))}
+                </div>
+              </section>
+            </div>
           )}
         </section>
       </main>
@@ -714,14 +739,16 @@ function App() {
     >
       <header className="header">
         {selectedLevel !== null && (
-          <button
-            type="button"
-            className="image-menu-button image-nav-button home-button"
-            aria-label="Back to levels"
-            onClick={() => setSelectedLevel(null)}
-          >
-            <img src="/images/navigation/home.webp" alt="" />
-          </button>
+          <nav className="image-navigation" aria-label="Level navigation">
+            <button
+              type="button"
+              className="image-menu-button image-nav-button"
+              aria-label="Back to levels"
+              onClick={() => setSelectedLevel(null)}
+            >
+              <img src="/images/navigation/home.webp" alt="" />
+            </button>
+          </nav>
         )}
         <img
           className="logo"
@@ -732,10 +759,10 @@ function App() {
 
       <section className="categories">
         {selectedLevel !== null && (
-          <div className="categories-heading category-level-heading">
+          <div className="categories-heading graphic-heading">
             <h1>
               <img
-                className="level-label"
+                className="heading-label"
                 src={`/images/labels/level${selectedLevel}-label.webp`}
                 alt={`Level ${selectedLevel}`}
                 width={768}

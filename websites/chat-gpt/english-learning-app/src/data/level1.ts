@@ -7,15 +7,16 @@ export const level1Categories: Category[] = [
     level: 1,
     colorIndex: 0,
     image: "/images/categories/level1/animals.webp",
+    labelImage: "/images/labels/categories/animals-label.webp",
     words: [
-      { name: "Lion" },
-      { name: "Elephant" },
-      { name: "Monkey" },
-      { name: "Giraffe" },
-      { name: "Tiger" },
-      { name: "Zebra" },
-      { name: "Rabbit" },
-      { name: "Bear" },
+      { name: "Lion", image: "/images/level1/Lion.webp" },
+      { name: "Elephant", image: "/images/level1/Elephant.webp" },
+      { name: "Monkey", image: "/images/level1/Monkey.webp" },
+      { name: "Giraffe", image: "/images/level1/Giraffe.webp" },
+      { name: "Tiger", image: "/images/level1/Tiger.webp" },
+      { name: "Zebra", image: "/images/level1/Zebra.webp" },
+      { name: "Rabbit", image: "/images/level1/Rabbit.webp" },
+      { name: "Bear", image: "/images/level1/Bear.webp" },
     ],
   },
   {
@@ -24,6 +25,7 @@ export const level1Categories: Category[] = [
     level: 1,
     colorIndex: 1,
     image: "/images/categories/level1/food.webp",
+    labelImage: "/images/labels/categories/food-label.webp",
     words: [
       { name: "Apple" },
       { name: "Banana" },
@@ -41,6 +43,7 @@ export const level1Categories: Category[] = [
     level: 1,
     colorIndex: 2,
     image: "/images/categories/level1/colors.webp",
+    labelImage: "/images/labels/categories/colors-label.webp",
     words: [
       { name: "Red" },
       { name: "Blue" },
@@ -58,6 +61,7 @@ export const level1Categories: Category[] = [
     level: 1,
     colorIndex: 3,
     image: "/images/categories/level1/numbers.webp",
+    labelImage: "/images/labels/categories/numbers-label.webp",
     words: [
       { name: "One" },
       { name: "Two" },
@@ -75,6 +79,7 @@ export const level1Categories: Category[] = [
     level: 1,
     colorIndex: 4,
     image: "/images/categories/level1/family.webp",
+    labelImage: "/images/labels/categories/family-label.webp",
     words: [
       { name: "Mother" },
       { name: "Father" },
@@ -92,6 +97,7 @@ export const level1Categories: Category[] = [
     level: 1,
     colorIndex: 5,
     image: "/images/categories/level1/body.webp",
+    labelImage: "/images/labels/categories/body-label.webp",
     words: [
       { name: "Head" },
       { name: "Eye" },
@@ -109,6 +115,7 @@ export const level1Categories: Category[] = [
     level: 1,
     colorIndex: 6,
     image: "/images/categories/level1/toys.webp",
+    labelImage: "/images/labels/categories/toys-label.webp",
     words: [
       { name: "Teddy bear" },
       { name: "Ball" },
@@ -126,6 +133,7 @@ export const level1Categories: Category[] = [
     level: 1,
     colorIndex: 7,
     image: "/images/categories/level1/clothes.webp",
+    labelImage: "/images/labels/categories/clothes-label.webp",
     words: [
       { name: "T-shirt" },
       { name: "Trousers" },
