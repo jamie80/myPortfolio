@@ -119,6 +119,10 @@ function App() {
   const visibleCategories = categories.filter(
     (category) => category.level === selectedLevel,
   );
+  const useCategoryImageButtons = selectedLevel === 1;
+  const categoryGridClass = useCategoryImageButtons
+    ? "category-image-grid"
+    : "category-grid";
 
   const currentCategory = categories.find(
     (category) => category.name === selectedCategory,
@@ -705,8 +709,20 @@ function App() {
   }
 
   return (
-    <main className={selectedLevel === null ? "app app-home" : "app"}>
+    <main
+      className={`app app-menu${selectedLevel === null ? " app-home" : ""}${useCategoryImageButtons ? " app-level-one" : ""}`}
+    >
       <header className="header">
+        {selectedLevel !== null && (
+          <button
+            type="button"
+            className="image-menu-button image-nav-button home-button"
+            aria-label="Back to levels"
+            onClick={() => setSelectedLevel(null)}
+          >
+            <img src="/images/navigation/home.webp" alt="" />
+          </button>
+        )}
         <img
           className="logo"
           src="/images/brand/kedumi-logo-main.png"
@@ -716,27 +732,28 @@ function App() {
 
       <section className="categories">
         {selectedLevel !== null && (
-          <div className="categories-heading">
-            <h1>Level {selectedLevel} 🎯</h1>
-            <p>Choose a category</p>
+          <div className="categories-heading category-level-heading">
+            <h1>
+              <img
+                className="level-label"
+                src={`/images/labels/level${selectedLevel}-label.webp`}
+                alt={`Level ${selectedLevel}`}
+                width={768}
+                height={256}
+              />
+            </h1>
+            {!useCategoryImageButtons && <p>Choose a category</p>}
           </div>
         )}
 
-        {selectedLevel !== null && (
-          <button
-            className="back-to-levels-button"
-            onClick={() => setSelectedLevel(null)}
-          >
-            ← Back to levels
-          </button>
-        )}
-
-        <div className={selectedLevel === null ? "level-grid" : "category-grid"}>
+        <div
+          className={selectedLevel === null ? "level-grid" : categoryGridClass}
+        >
           {selectedLevel === null
             ? levels.map((level) => (
                 <button
                   type="button"
-                  className="level-button"
+                  className="image-menu-button"
                   aria-label={`Level ${level.number}: ${level.name}`}
                   key={level.number}
                   onClick={() => {
@@ -746,34 +763,52 @@ function App() {
                   <img src={level.image} alt="" width={768} height={702} />
                 </button>
               ))
-            : visibleCategories.map((category) => (
-                <article
-                  className="category-card"
-                  style={{
-                    backgroundColor:
-                      categoryColors[category.colorIndex].background,
-                    borderColor: categoryColors[category.colorIndex].border,
-                  }}
-                  key={category.name}
-                  onClick={() => {
-                    setSelectedCategory(category.name);
-                    setShowLearning(true);
-                  }}
-                >
-                  {category.image && (
-                    <img
-                      className="category-image"
-                      src={category.image}
-                      alt=""
-                    />
-                  )}
-                  <h3>{category.name}</h3>
-                </article>
-              ))}
+            : visibleCategories.map((category) => {
+                const openCategory = () => {
+                  setSelectedCategory(category.name);
+                  setShowLearning(true);
+                };
+
+                if (useCategoryImageButtons && category.image) {
+                  return (
+                    <button
+                      type="button"
+                      className="image-menu-button"
+                      aria-label={category.name}
+                      key={category.name}
+                      onClick={openCategory}
+                    >
+                      <img src={category.image} alt="" />
+                    </button>
+                  );
+                }
+
+                return (
+                  <article
+                    className="category-card"
+                    style={{
+                      backgroundColor:
+                        categoryColors[category.colorIndex].background,
+                      borderColor: categoryColors[category.colorIndex].border,
+                    }}
+                    key={category.name}
+                    onClick={openCategory}
+                  >
+                    {category.image && (
+                      <img
+                        className="category-image"
+                        src={category.image}
+                        alt=""
+                      />
+                    )}
+                    <h3>{category.name}</h3>
+                  </article>
+                );
+              })}
         </div>
       </section>
 
-      {selectedLevel !== null && (
+      {selectedLevel !== null && !useCategoryImageButtons && (
         <footer>
           <p>Made for curious minds 💛</p>
         </footer>

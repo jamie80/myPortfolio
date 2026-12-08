@@ -6,7 +6,7 @@ export const level1Categories: Category[] = [
     description: "Meet the animals!",
     level: 1,
     colorIndex: 0,
-    image: "/images/categories/level1-lion.webp",
+    image: "/images/categories/level1/animals.webp",
     words: [
       { name: "Lion" },
       { name: "Elephant" },
@@ -23,7 +23,7 @@ export const level1Categories: Category[] = [
     description: "Yummy English words!",
     level: 1,
     colorIndex: 1,
-    image: "/images/categories/level1-apple.webp",
+    image: "/images/categories/level1/food.webp",
     words: [
       { name: "Apple" },
       { name: "Banana" },
@@ -40,7 +40,7 @@ export const level1Categories: Category[] = [
     description: "Discover the colors!",
     level: 1,
     colorIndex: 2,
-    image: "/images/categories/level1-colors.webp",
+    image: "/images/categories/level1/colors.webp",
     words: [
       { name: "Red" },
       { name: "Blue" },
@@ -57,7 +57,7 @@ export const level1Categories: Category[] = [
     description: "Count in English!",
     level: 1,
     colorIndex: 3,
-    image: "/images/categories/level1-numbers.webp",
+    image: "/images/categories/level1/numbers.webp",
     words: [
       { name: "One" },
       { name: "Two" },
@@ -74,7 +74,7 @@ export const level1Categories: Category[] = [
     description: "Meet the family!",
     level: 1,
     colorIndex: 4,
-    image: "/images/categories/level1-family.webp",
+    image: "/images/categories/level1/family.webp",
     words: [
       { name: "Mother" },
       { name: "Father" },
@@ -91,7 +91,7 @@ export const level1Categories: Category[] = [
     description: "Learn the parts of the body!",
     level: 1,
     colorIndex: 5,
-    image: "/images/categories/level1-body.webp",
+    image: "/images/categories/level1/body.webp",
     words: [
       { name: "Head" },
       { name: "Eye" },
@@ -108,7 +108,7 @@ export const level1Categories: Category[] = [
     description: "Let's play with toys!",
     level: 1,
     colorIndex: 6,
-    image: "/images/categories/level1-toys.webp",
+    image: "/images/categories/level1/toys.webp",
     words: [
       { name: "Teddy bear" },
       { name: "Ball" },
@@ -125,7 +125,7 @@ export const level1Categories: Category[] = [
     description: "Learn the names of clothes!",
     level: 1,
     colorIndex: 7,
-    image: "/images/categories/level1-clothes.webp",
+    image: "/images/categories/level1/clothes.webp",
     words: [
       { name: "T-shirt" },
       { name: "Trousers" },
