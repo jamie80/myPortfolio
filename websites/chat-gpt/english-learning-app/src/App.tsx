@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import type { ReactNode } from "react";
+import GameSummary, { GameLayout } from "./GameSummary";
 import "./App.css";
 import type { LearningItem, CategoryName } from "./types/category";
 import { level1Categories } from "./data/level1";
@@ -137,24 +137,6 @@ function Navigation({ onHome, onCategories, onWords }: NavigationProps) {
   );
 }
 
-type GameLayoutProps = {
-  navigation: ReactNode;
-  heading: { title: string; image: string };
-  children: ReactNode;
-};
-
-function GameLayout({ navigation, heading, children }: GameLayoutProps) {
-  return (
-    <div className="game-layout">
-      {navigation}
-      <h2 className="game-title">
-        <img src={heading.image} alt={heading.title} width={768} height={256} />
-      </h2>
-      {children}
-    </div>
-  );
-}
-
 const initialListenChooseResult = {
   selectedAnswer: null as number | null,
   correctCount: 0,
@@ -181,6 +163,7 @@ function App() {
   const categoryGridClass = useCategoryImageButtons
     ? "category-image-grid"
     : "category-grid";
+  const [rewardAudio] = useState(createRewardAudio);
 
   // QUIZ STATE
 
@@ -198,17 +181,11 @@ function App() {
   const [listenChoosePosition, setListenChoosePosition] = useState(0);
   const [listenChooseOptions, setListenChooseOptions] = useState<number[][]>([]);
   const [listenChooseResult, setListenChooseResult] = useState(initialListenChooseResult);
-  const [listenChooseReward] = useState(createRewardAudio);
   const {
     selectedAnswer: listenChooseSelectedAnswer,
     correctCount: listenChooseCorrectCount,
     incorrectCount: listenChooseIncorrectCount,
   } = listenChooseResult;
-  const listenChoosePercentage = listenChooseOrder.length > 0
-    ? (listenChooseCorrectCount / listenChooseOrder.length) * 100
-    : 0;
-  const listenChooseStars =
-    listenChoosePercentage >= 80 ? 3 : listenChoosePercentage >= 50 ? 2 : 1;
 
   const [showMatch, setShowMatch] = useState(false);
   const [matchOrder, setMatchOrder] = useState<number[]>([]);
@@ -228,7 +205,6 @@ function App() {
     listenChooseOrder.length > 0;
   const showListenChooseQuestion =
     showListenChoose && listenChoosePosition < listenChooseOrder.length;
-  const showListenChooseSummary = showListenChoose && !showListenChooseQuestion;
 
   const resetQuiz = () => {
     setQuizOrder([]);
@@ -240,7 +216,7 @@ function App() {
   };
 
   const resetListenChoose = () => {
-    listenChooseReward.stop();
+    rewardAudio.stop();
     setListenChooseOrder([]);
     setListenChoosePosition(0);
     setListenChooseOptions([]);
@@ -279,11 +255,6 @@ function App() {
     setSelectedLevel(null);
   };
 
-  const quizPercentage =
-    quizOrder.length > 0
-      ? Math.round((correctCount / quizOrder.length) * 100)
-      : 0;
-
   const matchTotalAttempts = matchCorrectCount + matchIncorrectCount;
 
   const matchPercentage =
@@ -292,6 +263,8 @@ function App() {
       : 0;
 
   const startQuiz = () => {
+    rewardAudio.stop();
+    rewardAudio.unlock();
     const randomOrder = shuffleArray(currentItems.map((_, index) => index));
 
     setQuizOrder(randomOrder);
@@ -304,8 +277,8 @@ function App() {
   };
 
   const startListenChoose = () => {
-    listenChooseReward.stop();
-    listenChooseReward.unlock();
+    rewardAudio.stop();
+    rewardAudio.unlock();
     const questionCount = Math.min(8, currentItems.length);
     const randomOrder = shuffleArray(
       currentItems.map((_, index) => index),
@@ -330,7 +303,7 @@ function App() {
     }
 
     const correct = answer === listenChooseOrder[listenChoosePosition];
-    listenChooseReward.unlock();
+    rewardAudio.unlock();
     setListenChooseResult((result) => {
       if (result.selectedAnswer !== null) return result;
 
@@ -376,14 +349,7 @@ function App() {
     return () => clearTimeout(timer);
   }, [listenChooseSelectedAnswer]);
 
-  useEffect(() => () => listenChooseReward.dispose(), [listenChooseReward]);
-
-  useEffect(() => {
-    if (!showListenChooseSummary) return;
-
-    listenChooseReward.play(listenChooseStars);
-    return () => listenChooseReward.stop();
-  }, [showListenChooseSummary, listenChooseStars, listenChooseReward]);
+  useEffect(() => () => rewardAudio.dispose(), [rewardAudio]);
 
   useEffect(() => {
     if (!showMatch || !matchRoundComplete) {
@@ -450,6 +416,16 @@ function App() {
       quizOrder.length > 0 &&
       questionPosition < quizOrder.length;
 
+    const showQuizSummary =
+      !showMatch &&
+      !showMatchResults &&
+      !showListenChoose &&
+      quizOrder.length > 0 &&
+      !showQuizQuestion;
+    const showGameSummary =
+      showQuizSummary || (showListenChoose && !showListenChooseQuestion);
+
+    const quizHeading = { title: "Quiz", image: quizImage };
     const listenChooseHeading = { title: "Listen & Choose", image: listenChooseImage };
 
     const gameNavigation = (
@@ -464,15 +440,17 @@ function App() {
     return (
       <main
         className={
-          showWords
-            ? "app app-menu app-words"
-            : showQuizQuestion
-              ? "app app-menu app-quiz"
-              : showMatch
-                ? "app app-menu app-match"
-                : showListenChoose
-                  ? "app app-menu app-listen-choose"
-                  : "app"
+          showGameSummary
+            ? "app app-menu app-game-summary"
+            : showWords
+              ? "app app-menu app-words"
+              : showQuizQuestion
+                ? "app app-menu app-quiz"
+                : showMatch
+                  ? "app app-menu app-match"
+                  : showListenChoose
+                    ? "app app-menu app-listen-choose"
+                    : "app"
         }
       >
         <header className="header">
@@ -484,7 +462,7 @@ function App() {
         </header>
 
         <section className="learning-page">
-          {!showWords && !showQuizQuestion && !showMatch && !showListenChoose && (
+          {showMatchResults && (
             <div className="learning-navigation">{gameNavigation}</div>
           )}
 
@@ -675,54 +653,17 @@ function App() {
               </div>
             </GameLayout>
           ) : showListenChoose ? (
-            <GameLayout navigation={gameNavigation} heading={listenChooseHeading}>
-              <div className="summary game-summary">
-                <div
-                  className="summary-stars"
-                  role="img"
-                  aria-label={`${listenChooseStars} out of 3 stars`}
-                >
-                  {[1, 2, 3].map((star) => {
-                    const earned = star <= listenChooseStars;
-                    return (
-                      <img
-                        key={star}
-                        className={earned ? "summary-star-earned" : undefined}
-                        src={earned
-                          ? "/images/games/star-gold.webp"
-                          : "/images/games/star-inactive.webp"}
-                        alt=""
-                        width={256}
-                        height={256}
-                      />
-                    );
-                  })}
-                </div>
-                <div className="summary-stats">
-                  <div>
-                    <span>{"\u2713"}</span>
-                    <strong>{listenChooseCorrectCount}</strong>
-                  </div>
-                  <div>
-                    <span>{"\u2715"}</span>
-                    <strong>{listenChooseIncorrectCount}</strong>
-                  </div>
-                </div>
-                <div className="summary-percentage">
-                  <strong>{Math.round(listenChoosePercentage)}%</strong>
-                </div>
-                <button
-                  className="image-menu-button summary-replay"
-                  type="button"
-                  aria-label="Play again"
-                  onClick={startListenChoose}
-                >
-                  <img src="/images/games/play-again.webp" alt="" width={840} height={280} />
-                </button>
-              </div>
-            </GameLayout>
+            <GameSummary
+              navigation={gameNavigation}
+              heading={listenChooseHeading}
+              correctCount={listenChooseCorrectCount}
+              incorrectCount={listenChooseIncorrectCount}
+              questionCount={listenChooseOrder.length}
+              onReplay={startListenChoose}
+              rewardAudio={rewardAudio}
+            />
           ) : showQuizQuestion ? (
-            <GameLayout navigation={gameNavigation} heading={{ title: "Quiz", image: quizImage }}>
+            <GameLayout navigation={gameNavigation} heading={quizHeading}>
               <div className="quiz">
                 <div className="learning-stats">
                   <span>✓ {correctCount}</span>
@@ -794,30 +735,16 @@ function App() {
                 </div>
               </div>
             </GameLayout>
-          ) : quizOrder.length > 0 ? (
-            <div className="summary">
-              <div className="summary-rating">
-                {quizPercentage >= 60 ? "★" : "☆"}
-              </div>
-
-              <div className="summary-stats">
-                <div>
-                  <span>✓</span>
-                  <strong>{correctCount}</strong>
-                </div>
-
-                <div>
-                  <span>✕</span>
-                  <strong>{incorrectCount}</strong>
-                </div>
-              </div>
-              <div className="summary-percentage">
-                <strong>{quizPercentage}%</strong>
-              </div>
-              <button className="start-learning-button" onClick={startQuiz}>
-                PLAY AGAIN ↻
-              </button>
-            </div>
+          ) : showQuizSummary ? (
+            <GameSummary
+              navigation={gameNavigation}
+              heading={quizHeading}
+              correctCount={correctCount}
+              incorrectCount={incorrectCount}
+              questionCount={quizOrder.length}
+              onReplay={startQuiz}
+              rewardAudio={rewardAudio}
+            />
           ) : (
             <div className="words-workspace">
               <section aria-labelledby="words-heading">

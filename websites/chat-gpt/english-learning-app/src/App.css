@@ -44,7 +44,7 @@ body:has(.app-menu) {
   isolation: isolate;
 }
 
-body:has(.app-words, .app-quiz, .app-match, .app-listen-choose) {
+body:has(.app-words, .app-quiz, .app-match, .app-listen-choose, .app-game-summary) {
   --landscape-overlay: rgb(255 255 255 / 50%);
   --landscape-saturation: 35%;
 }
@@ -70,7 +70,7 @@ body:has(.app-menu)::before {
 
 /* HOME */
 
-.app:is(.app-home, .app-words, .app-quiz, .app-match, .app-listen-choose) {
+.app:is(.app-home, .app-words, .app-quiz, .app-match, .app-listen-choose, .app-game-summary) {
   padding-block: 12px;
 }
 
@@ -1073,11 +1073,11 @@ footer {
 }
 
 @media (width < 600px) and (height <= 600px) {
-  .app:is(.app-match, .app-listen-choose) {
+  .app:is(.app-match, .app-listen-choose, .app-game-summary) {
     padding-block-start: 2px;
   }
 
-  :is(.app-match, .app-listen-choose) .game-layout {
+  :is(.app-match, .app-listen-choose, .app-game-summary) .game-layout {
     row-gap: 4px;
   }
 
@@ -1200,14 +1200,14 @@ footer {
   margin: 0;
 }
 
-.app:is(.app-words, .app-quiz, .app-match, .app-listen-choose) {
+.app:is(.app-words, .app-quiz, .app-match, .app-listen-choose, .app-game-summary) {
   --words-logo-width: min(406px, 41vw);
   --learning-game-graphic-width: clamp(78px, 19vw, 185px);
   max-width: none;
   padding-inline: clamp(10px, 2vw, 24px);
 }
 
-:is(.app-words, .app-quiz, .app-match, .app-listen-choose, .learning-navigation) {
+:is(.app-words, .app-quiz, .app-match, .app-listen-choose, .app-game-summary, .learning-navigation) {
   --learning-nav-icon-size: clamp(44px, 7vw, 64px);
   --learning-nav-target-size: max(48px, var(--learning-nav-icon-size));
   --learning-nav-gap: 8px;
@@ -1221,11 +1221,11 @@ footer {
   --word-plaque-height: 36px;
 }
 
-:is(.app-words, .app-quiz, .app-match, .app-listen-choose) .header {
+:is(.app-words, .app-quiz, .app-match, .app-listen-choose, .app-game-summary) .header {
   padding: 0;
 }
 
-.app:is(.app-words, .app-quiz, .app-match, .app-listen-choose) .logo {
+.app:is(.app-words, .app-quiz, .app-match, .app-listen-choose, .app-game-summary) .logo {
   width: var(--words-logo-width);
 }
 
@@ -1271,7 +1271,7 @@ footer {
 }
 
 @media (width < 500px) {
-  .app:is(.app-words, .app-quiz, .app-match, .app-listen-choose) {
+  .app:is(.app-words, .app-quiz, .app-match, .app-listen-choose, .app-game-summary) {
     --words-logo-width: 49.2vw;
   }
 
@@ -1409,30 +1409,30 @@ footer {
 }
 
 @media (width <= 600px) {
-  .app-listen-choose .game-summary {
+  .app-game-summary .game-summary {
     width: min(calc(100% - 12px), 420px);
     padding: 8px clamp(10px, 3vw, 18px);
     gap: 6px;
   }
 
-  .app-listen-choose .summary-stars {
+  .app-game-summary .summary-stars {
     --summary-star-size: clamp(40px, calc(4vw + 28px), 52px);
   }
 
-  .app-listen-choose .game-summary .summary-stats > div {
+  .app-game-summary .game-summary .summary-stats > div {
     padding-block: 6px;
   }
 
-  .app-listen-choose .game-summary .summary-percentage {
+  .app-game-summary .game-summary .summary-percentage {
     font-size: clamp(30px, calc(1.5vw + 25px), 34px);
     margin-bottom: 0;
   }
 
-  .app-listen-choose .summary-percentage strong {
+  .app-game-summary .summary-percentage strong {
     font-size: inherit;
   }
 
-  .app-listen-choose .summary-replay {
+  .app-game-summary .summary-replay {
     width: min(100%, 220px);
     margin-block-start: 14px;
   }
@@ -1562,7 +1562,7 @@ footer {
 }
 
 @media (width > 768px) and (height <= 600px) {
-  .app.app-listen-choose {
+  .app:is(.app-listen-choose, .app-game-summary) {
     --words-logo-width: min(41vw, 220px);
     --listen-top-padding: 4px;
     padding-block-start: var(--listen-top-padding);
