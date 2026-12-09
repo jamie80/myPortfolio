@@ -1408,6 +1408,36 @@ footer {
   line-height: 1.05;
 }
 
+@media (width <= 600px) {
+  .app-listen-choose .game-summary {
+    width: min(calc(100% - 12px), 420px);
+    padding: 8px clamp(10px, 3vw, 18px);
+    gap: 6px;
+  }
+
+  .app-listen-choose .summary-stars {
+    --summary-star-size: clamp(40px, calc(4vw + 28px), 52px);
+  }
+
+  .app-listen-choose .game-summary .summary-stats > div {
+    padding-block: 6px;
+  }
+
+  .app-listen-choose .game-summary .summary-percentage {
+    font-size: clamp(30px, calc(1.5vw + 25px), 34px);
+    margin-bottom: 0;
+  }
+
+  .app-listen-choose .summary-percentage strong {
+    font-size: inherit;
+  }
+
+  .app-listen-choose .summary-replay {
+    width: min(100%, 220px);
+    margin-block-start: 14px;
+  }
+}
+
 :is(.quiz, .match-game) .learning-stats {
   gap: 8px;
   max-width: 100%;
