@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import type { ReactNode } from "react";
 import "./App.css";
 import type { LearningItem, CategoryName } from "./types/category";
 import { level1Categories } from "./data/level1";
@@ -135,6 +136,25 @@ function Navigation({ onHome, onCategories, onWords }: NavigationProps) {
   );
 }
 
+type GameLayoutProps = {
+  navigation: ReactNode;
+  title: string;
+  image: string;
+  children: ReactNode;
+};
+
+function GameLayout({ navigation, title, image, children }: GameLayoutProps) {
+  return (
+    <div className="game-layout">
+      {navigation}
+      <h2 className="game-title">
+        <img src={image} alt={title} width={768} height={256} />
+      </h2>
+      {children}
+    </div>
+  );
+}
+
 function App() {
   const [showLearning, setShowLearning] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<CategoryName | null>(
@@ -186,6 +206,7 @@ function App() {
   const [matchRoundComplete, setMatchRoundComplete] = useState(false);
   const [matchCorrectCount, setMatchCorrectCount] = useState(0);
   const [matchIncorrectCount, setMatchIncorrectCount] = useState(0);
+  const [matchIncorrectItem, setMatchIncorrectItem] = useState<number | null>(null);
   const [showMatchResults, setShowMatchResults] = useState(false);
 
   const resetQuiz = () => {
@@ -217,6 +238,7 @@ function App() {
     setMatchRoundComplete(false);
     setMatchCorrectCount(0);
     setMatchIncorrectCount(0);
+    setMatchIncorrectItem(null);
   };
 
   const goToWords = () => {
@@ -363,6 +385,7 @@ function App() {
     setMatchedItems([]);
     setMatchCorrectCount(0);
     setMatchIncorrectCount(0);
+    setMatchIncorrectItem(null);
     setDraggedItem(null);
     setMatchWords(shuffleArray(randomOrder.slice(0, 4)));
     setShowMatch(true);
@@ -370,9 +393,10 @@ function App() {
 
   if (showLearning) {
     const quizImage = "/images/games/quiz.webp";
+    const matchImage = "/images/games/match.webp";
     const games = [
       { name: "Quiz", image: quizImage, start: startQuiz },
-      { name: "Match", image: "/images/games/match.webp", start: startMatch },
+      { name: "Match", image: matchImage, start: startMatch },
       {
         name: "Listen and Choose",
         image: "/images/games/listen-and-choose.webp",
@@ -400,6 +424,7 @@ function App() {
         onWords={goToWords}
       />
     );
+    const matchRoundCount = Math.ceil(matchOrder.length / 4);
 
     return (
       <main
@@ -408,7 +433,9 @@ function App() {
             ? "app app-menu app-words"
             : showQuizQuestion
               ? "app app-menu app-quiz"
-              : "app"
+              : showMatch
+                ? "app app-menu app-match"
+                : "app"
         }
       >
         <header className="header">
@@ -420,85 +447,107 @@ function App() {
         </header>
 
         <section className="learning-page">
-          {!showWords && !showQuizQuestion && (
+          {!showWords && !showQuizQuestion && !showMatch && (
             <div className="learning-navigation">{gameNavigation}</div>
           )}
 
           {showMatch ? (
-            <div className="match-game">
-              <h2>MATCH</h2>
-              <p>Match the words with the pictures!</p>
+            <GameLayout navigation={gameNavigation} title="Match" image={matchImage}>
+              <div className="match-game">
+                <div className="learning-stats">
+                  <span>✓ {matchCorrectCount}</span>
+                  <span>✕ {matchIncorrectCount}</span>
+                </div>
+                <div className="quiz-progress-container">
+                  <div className="quiz-progress-counter">
+                    {matchRound + 1} / {matchRoundCount}
+                  </div>
+                  <div className="quiz-progress">
+                    <div
+                      className="quiz-progress-fill"
+                      style={{ width: `${((matchRound + 1) / matchRoundCount) * 100}%` }}
+                    />
+                  </div>
+                </div>
+                <div className="match-grid">
+                  {matchOrder
+                    .slice(matchRound * 4, matchRound * 4 + 4)
+                    .map((itemIndex) => (
+                      <div className="match-card" key={itemIndex}>
+                        <div className="match-image">
+                          <LearningImage item={currentItems[itemIndex]} />
+                        </div>
 
-              <div className="match-grid">
-                {matchOrder
-                  .slice(matchRound * 4, matchRound * 4 + 4)
-                  .map((itemIndex) => (
-                    <div className="match-card" key={itemIndex}>
-                      <div className="match-image">
-                        <LearningImage item={currentItems[itemIndex]} />
-                      </div>
-
-                      <div
-                        className={`match-drop-zone ${
-                          matchedItems.includes(itemIndex) ? "matched" : ""
-                        }`}
-                        onDragOver={(event) => event.preventDefault()}
-                        onDrop={(event) => {
-                          event.preventDefault();
-
-                          if (
-                            draggedItem === itemIndex &&
-                            !matchedItems.includes(itemIndex)
-                          ) {
-                            const newMatchedItems = [
-                              ...matchedItems,
-                              itemIndex,
-                            ];
-
-                            setMatchedItems(newMatchedItems);
-                            setMatchCorrectCount((prev) => prev + 1);
-                            speakWord(currentItems[itemIndex].name);
+                        <div
+                          className={`match-drop-zone ${
+                            matchedItems.includes(itemIndex)
+                              ? "matched"
+                              : matchIncorrectItem === itemIndex
+                                ? "incorrect"
+                                : ""
+                          }`}
+                          onDragOver={(event) => event.preventDefault()}
+                          onDrop={(event) => {
+                            event.preventDefault();
 
                             if (
-                              matchWords.every((word) =>
-                                newMatchedItems.includes(word),
-                              )
+                              draggedItem === itemIndex &&
+                              !matchedItems.includes(itemIndex)
                             ) {
-                              setMatchRoundComplete(true);
-                            }
-                          } else if (
-                            draggedItem !== null &&
-                            draggedItem !== itemIndex &&
-                            !matchedItems.includes(itemIndex)
-                          ) {
-                            setMatchIncorrectCount((prev) => prev + 1);
-                          }
+                              const newMatchedItems = [
+                                ...matchedItems,
+                                itemIndex,
+                              ];
 
-                          setDraggedItem(null);
-                        }}
-                      >
-                        {matchedItems.includes(itemIndex) &&
-                          currentItems[itemIndex].name}
+                              setMatchedItems(newMatchedItems);
+                              setMatchCorrectCount((prev) => prev + 1);
+                              speakWord(currentItems[itemIndex].name);
+
+                              if (
+                                matchWords.every((word) =>
+                                  newMatchedItems.includes(word),
+                                )
+                              ) {
+                                setMatchRoundComplete(true);
+                              }
+                            } else if (
+                              draggedItem !== null &&
+                              draggedItem !== itemIndex &&
+                              !matchedItems.includes(itemIndex)
+                            ) {
+                              setMatchIncorrectCount((prev) => prev + 1);
+                              setMatchIncorrectItem(itemIndex);
+                            }
+
+                            setDraggedItem(null);
+                          }}
+                        >
+                          {matchedItems.includes(itemIndex) &&
+                            currentItems[itemIndex].name}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                </div>
+                <div className="match-words">
+                  {matchWords
+                    .filter((itemIndex) => !matchedItems.includes(itemIndex))
+                    .map((itemIndex) => (
+                      <div
+                        className="match-word"
+                        key={itemIndex}
+                        draggable
+                        onDragStart={() => {
+                          setMatchIncorrectItem(null);
+                          setDraggedItem(itemIndex);
+                        }}
+                        onDragEnd={() => setDraggedItem(null)}
+                      >
+                        {currentItems[itemIndex].name}
+                      </div>
+                    ))}
+                </div>
               </div>
-              <div className="match-words">
-                {matchWords
-                  .filter((itemIndex) => !matchedItems.includes(itemIndex))
-                  .map((itemIndex) => (
-                    <div
-                      className="match-word"
-                      key={itemIndex}
-                      draggable
-                      onDragStart={() => setDraggedItem(itemIndex)}
-                      onDragEnd={() => setDraggedItem(null)}
-                    >
-                      {currentItems[itemIndex].name}
-                    </div>
-                  ))}
-              </div>
-            </div>
+            </GameLayout>
           ) : showMatchResults ? (
             <div className="summary">
               <div className="summary-rating">
@@ -610,13 +659,7 @@ function App() {
               </button>
             </div>
           ) : showQuizQuestion ? (
-            <div className="quiz-layout">
-              <div className="quiz-heading">
-                {gameNavigation}
-              </div>
-              <h2 className="quiz-title">
-                <img src={quizImage} alt="Quiz" width={768} height={256} />
-              </h2>
+            <GameLayout navigation={gameNavigation} title="Quiz" image={quizImage}>
               <div className="quiz">
                 <div className="learning-stats">
                   <span>✓ {correctCount}</span>
@@ -687,7 +730,7 @@ function App() {
                   ))}
                 </div>
               </div>
-            </div>
+            </GameLayout>
           ) : quizOrder.length > 0 ? (
             <div className="summary">
               <div className="summary-rating">
