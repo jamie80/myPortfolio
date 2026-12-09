@@ -103,6 +103,38 @@ function speakWord(word: string) {
   window.speechSynthesis.speak(utterance);
 }
 
+type NavigationProps = {
+  onHome: () => void;
+  onCategories?: () => void;
+  onWords?: () => void;
+};
+
+function Navigation({ onHome, onCategories, onWords }: NavigationProps) {
+  const links = [
+    { label: "Back to levels", image: "home.webp", action: onHome },
+    { label: "Back to categories", image: "categories.webp", action: onCategories },
+    { label: "Back to words", image: "nav-words.webp", action: onWords },
+  ];
+
+  return (
+    <nav className="image-navigation" aria-label="Screen navigation">
+      {links.map(({ label, image, action }) =>
+        action && (
+          <button
+            key={image}
+            type="button"
+            className="image-menu-button image-nav-button"
+            aria-label={label}
+            onClick={action}
+          >
+            <img src={`/images/navigation/${image}`} alt="" />
+          </button>
+        ),
+      )}
+    </nav>
+  );
+}
+
 function App() {
   const [showLearning, setShowLearning] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<CategoryName | null>(
@@ -159,6 +191,7 @@ function App() {
   const resetQuiz = () => {
     setQuizOrder([]);
     setQuestionPosition(0);
+    setAnswerOptions([]);
     setSelectedAnswer(null);
     setCorrectCount(0);
     setIncorrectCount(0);
@@ -184,6 +217,24 @@ function App() {
     setMatchRoundComplete(false);
     setMatchCorrectCount(0);
     setMatchIncorrectCount(0);
+  };
+
+  const goToWords = () => {
+    resetQuiz();
+    resetListenChoose();
+    resetMatch();
+    window.speechSynthesis?.cancel();
+  };
+
+  const goToCategories = () => {
+    goToWords();
+    setShowLearning(false);
+    setSelectedCategory(null);
+  };
+
+  const goHome = () => {
+    goToCategories();
+    setSelectedLevel(null);
   };
 
   const quizPercentage =
@@ -247,6 +298,29 @@ function App() {
   };
 
   useEffect(() => {
+    if (
+      selectedAnswer === null ||
+      questionPosition >= quizOrder.length ||
+      !selectedCategoryData
+    ) return;
+
+    const timer = setTimeout(() => {
+      const nextPosition = questionPosition + 1;
+      setQuestionPosition(nextPosition);
+
+      if (nextPosition < quizOrder.length) {
+        setAnswerOptions(
+          createAnswerOptions(quizOrder[nextPosition], selectedCategoryData.words),
+        );
+      }
+
+      setSelectedAnswer(null);
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [selectedAnswer, questionPosition, quizOrder, selectedCategoryData]);
+
+  useEffect(() => {
     if (listenChooseSelectedAnswer === null) return;
 
     const timer = setTimeout(() => {
@@ -295,8 +369,9 @@ function App() {
   };
 
   if (showLearning) {
+    const quizImage = "/images/games/quiz.webp";
     const games = [
-      { name: "Quiz", image: "/images/games/quiz.webp", start: startQuiz },
+      { name: "Quiz", image: quizImage, start: startQuiz },
       { name: "Match", image: "/images/games/match.webp", start: startMatch },
       {
         name: "Listen and Choose",
@@ -311,13 +386,31 @@ function App() {
       !showMatch &&
       !showMatchResults;
 
-    const backToCategories = () => {
-      setShowLearning(false);
-      setSelectedCategory(null);
-    };
+    const showQuizQuestion =
+      !showMatch &&
+      !showMatchResults &&
+      listenChooseOrder.length === 0 &&
+      quizOrder.length > 0 &&
+      questionPosition < quizOrder.length;
+
+    const gameNavigation = (
+      <Navigation
+        onHome={goHome}
+        onCategories={goToCategories}
+        onWords={goToWords}
+      />
+    );
 
     return (
-      <main className={showWords ? "app app-menu app-words" : "app"}>
+      <main
+        className={
+          showWords
+            ? "app app-menu app-words"
+            : showQuizQuestion
+              ? "app app-menu app-quiz"
+              : "app"
+        }
+      >
         <header className="header">
           <img
             className="logo"
@@ -327,33 +420,9 @@ function App() {
         </header>
 
         <section className="learning-page">
-          <div className="learning-navigation">
-            {/* Powrót do kart */}
-            {(showMatch || showMatchResults) && (
-              <button
-                className="back-to-categories-button"
-                onClick={() => resetMatch()}
-              >
-                ← Back to words
-              </button>
-            )}
-            {quizOrder.length > 0 && (
-              <button
-                className="back-to-categories-button"
-                onClick={() => resetQuiz()}
-              >
-                ← Back to words
-              </button>
-            )}
-            {listenChooseOrder.length > 0 && (
-              <button
-                className="back-to-categories-button"
-                onClick={resetListenChoose}
-              >
-                ← Back to words
-              </button>
-            )}
-          </div>
+          {!showWords && !showQuizQuestion && (
+            <div className="learning-navigation">{gameNavigation}</div>
+          )}
 
           {showMatch ? (
             <div className="match-game">
@@ -540,92 +609,83 @@ function App() {
                 PLAY AGAIN {"\u21bb"}
               </button>
             </div>
-          ) : quizOrder.length > 0 && questionPosition < quizOrder.length ? (
-            <div className="quiz">
-              <div className="learning-stats">
-                <span>✓ {correctCount}</span>
-                <span>✕ {incorrectCount}</span>
+          ) : showQuizQuestion ? (
+            <div className="quiz-layout">
+              <div className="quiz-heading">
+                {gameNavigation}
               </div>
-
-              <div className="quiz-progress-container">
-                <div className="quiz-progress-counter">
-                  {questionPosition + 1} / {currentItems.length}
+              <h2 className="quiz-title">
+                <img src={quizImage} alt="Quiz" width={768} height={256} />
+              </h2>
+              <div className="quiz">
+                <div className="learning-stats">
+                  <span>✓ {correctCount}</span>
+                  <span>✕ {incorrectCount}</span>
                 </div>
 
-                <div className="quiz-progress">
-                  <div
-                    className="quiz-progress-fill"
-                    style={{
-                      width: `${((questionPosition + 1) / currentItems.length) * 100}%`,
-                    }}
+                <div className="quiz-progress-container">
+                  <div className="quiz-progress-counter">
+                    {questionPosition + 1} / {currentItems.length}
+                  </div>
+
+                  <div className="quiz-progress">
+                    <div
+                      className="quiz-progress-fill"
+                      style={{
+                        width: `${((questionPosition + 1) / currentItems.length) * 100}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <div className="quiz-image">
+                  <LearningImage
+                    item={currentItems[quizOrder[questionPosition]]}
                   />
                 </div>
-              </div>
 
-              <div className="quiz-image">
-                <LearningImage
-                  item={currentItems[quizOrder[questionPosition]]}
-                />
-              </div>
-
-              <div className="quiz-answers">
-                {answerOptions.map((animalIndex) => (
-                  <button
-                    key={animalIndex}
-                    className={
-                      selectedAnswer !== null
-                        ? animalIndex === quizOrder[questionPosition]
-                          ? "correct"
-                          : animalIndex === selectedAnswer
-                            ? "incorrect"
-                            : ""
-                        : ""
-                    }
-                    onClick={() => {
-                      if (selectedAnswer !== null) return;
-
-                      setSelectedAnswer(animalIndex);
-
-                      if (animalIndex === quizOrder[questionPosition]) {
-                        setCorrectCount((count) => count + 1);
-
-                        speakWord(currentItems[animalIndex].name);
-                      } else {
-                        setIncorrectCount((count) => count + 1);
+                <div className="quiz-answers">
+                  {answerOptions.map((animalIndex) => (
+                    <button
+                      key={animalIndex}
+                      className={
+                        selectedAnswer !== null
+                          ? animalIndex === quizOrder[questionPosition]
+                            ? "correct"
+                            : animalIndex === selectedAnswer
+                              ? "incorrect"
+                              : ""
+                          : ""
                       }
+                      onClick={() => {
+                        if (selectedAnswer !== null) return;
 
-                      setTimeout(() => {
-                        const nextPosition = questionPosition + 1;
+                        setSelectedAnswer(animalIndex);
 
-                        setQuestionPosition(nextPosition);
+                        if (animalIndex === quizOrder[questionPosition]) {
+                          setCorrectCount((count) => count + 1);
 
-                        if (nextPosition < quizOrder.length) {
-                          setAnswerOptions(
-                            createAnswerOptions(
-                              quizOrder[nextPosition],
-                              currentItems,
-                            ),
-                          );
+                          speakWord(currentItems[animalIndex].name);
+                        } else {
+                          setIncorrectCount((count) => count + 1);
                         }
+                      }}
+                    >
+                      <span>{currentItems[animalIndex].name}</span>
 
-                        setSelectedAnswer(null);
-                      }, 1000);
-                    }}
-                  >
-                    <span>{currentItems[animalIndex].name}</span>
+                      {selectedAnswer !== null &&
+                        animalIndex === quizOrder[questionPosition] && (
+                          <span className="quiz-answer-icon">✓</span>
+                        )}
 
-                    {selectedAnswer !== null &&
-                      animalIndex === quizOrder[questionPosition] && (
-                        <span className="quiz-answer-icon">✓</span>
-                      )}
-
-                    {selectedAnswer !== null &&
-                      animalIndex === selectedAnswer &&
-                      animalIndex !== quizOrder[questionPosition] && (
-                        <span className="quiz-answer-icon">✕</span>
-                      )}
-                  </button>
-                ))}
+                      {selectedAnswer !== null &&
+                        animalIndex === selectedAnswer &&
+                        animalIndex !== quizOrder[questionPosition] && (
+                          <span className="quiz-answer-icon">✕</span>
+                        )}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           ) : quizOrder.length > 0 ? (
@@ -656,27 +716,7 @@ function App() {
             <div className="words-workspace">
               <section aria-labelledby="words-heading">
                 <div className="categories-heading graphic-heading workspace-heading">
-                  <nav className="image-navigation" aria-label="Learning navigation">
-                    <button
-                      type="button"
-                      className="image-menu-button image-nav-button"
-                      aria-label="Back to levels"
-                      onClick={() => {
-                        backToCategories();
-                        setSelectedLevel(null);
-                      }}
-                    >
-                      <img src="/images/navigation/home.webp" alt="" />
-                    </button>
-                    <button
-                      type="button"
-                      className="image-menu-button image-nav-button"
-                      aria-label="Back to categories"
-                      onClick={backToCategories}
-                    >
-                      <img src="/images/navigation/categories.webp" alt="" />
-                    </button>
-                  </nav>
+                  <Navigation onHome={goHome} onCategories={goToCategories} />
                   <h1 id="words-heading">
                     {selectedCategoryData?.labelImage ? (
                       <img
@@ -746,16 +786,7 @@ function App() {
       <section className="categories">
         {selectedLevel !== null && (
           <div className="categories-heading graphic-heading">
-            <nav className="image-navigation" aria-label="Level navigation">
-              <button
-                type="button"
-                className="image-menu-button image-nav-button"
-                aria-label="Back to levels"
-                onClick={() => setSelectedLevel(null)}
-              >
-                <img src="/images/navigation/home.webp" alt="" />
-              </button>
-            </nav>
+            <Navigation onHome={goHome} />
             <h1>
               <img
                 className="heading-label"
