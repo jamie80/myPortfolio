@@ -333,6 +333,10 @@ footer {
 
 /* ANIMALS LEARNING PAGE */
 
+html:has(.learning-page) {
+  scrollbar-gutter: stable;
+}
+
 .learning-page {
   padding: 0;
 }
@@ -789,6 +793,17 @@ footer {
   border-radius: 20px;
   transition: width 0.4s ease;
 }
+
+:is(.app-quiz, .app-listen-choose, .app-match) .quiz-progress-fill {
+  transition-duration: 300ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.app-quiz, .app-listen-choose, .app-match) .quiz-progress-fill {
+    transition: none;
+  }
+}
+
 .quiz-progress-container {
   width: 100%;
   max-width: 600px;
@@ -884,7 +899,6 @@ footer {
 }
 
 .words-workspace .workspace-heading {
-  position: relative;
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
@@ -894,9 +908,14 @@ footer {
 }
 
 .words-workspace .workspace-heading h1 {
+  grid-row: 1;
   width: min(100%, var(--words-label-width));
   font-size: clamp(16px, 4vw, 36px);
   overflow-wrap: anywhere;
+}
+
+.words-workspace .workspace-heading .image-navigation {
+  grid-area: 1 / 1;
 }
 
 .words-workspace .workspace-heading h1,
@@ -1015,10 +1034,6 @@ footer {
 }
 
 @media (width < 600px) and (height <= 600px) {
-  .app:is(.app-match, .app-listen-choose, .app-game-summary) {
-    padding-block-start: 2px;
-  }
-
   :is(.app-match, .app-listen-choose, .app-game-summary) .game-layout {
     row-gap: 4px;
   }
@@ -1172,7 +1187,9 @@ footer {
 }
 
 :is(.words-workspace, .game-layout) .image-navigation {
-  inset: 0 auto 0 0;
+  position: static;
+  align-self: start;
+  justify-self: start;
   align-items: center;
   gap: var(--learning-nav-gap);
 }
@@ -1253,10 +1270,6 @@ footer {
 
 .game-layout > :is(.quiz, .match-game, .game-summary) {
   grid-column: 1 / -1;
-}
-
-.game-layout .image-navigation {
-  position: static;
 }
 
 .game-title {
@@ -1479,9 +1492,10 @@ footer {
 
 .listen-choose-game {
   /* Divide the height left after the header, speaker, counters and progress. */
+  --listen-header-height: calc(var(--words-logo-width) / 3 + 12px);
   --listen-tile-height: clamp(
     68px,
-    calc((100svh - var(--words-logo-width) / 3 - var(--game-heading-height) - var(--listen-speaker-size) - 92px - var(--listen-top-padding, 12px) - 4 * var(--game-gap)) / 2),
+    calc((100svh - var(--listen-header-height) - var(--game-heading-height) - var(--listen-speaker-size) - 92px - 4 * var(--game-gap)) / 2),
     150px
   );
 }
@@ -1504,9 +1518,8 @@ footer {
 }
 
 @media (width > 768px) and (height <= 600px) {
-  .app:is(.app-listen-choose, .app-game-summary) {
-    --words-logo-width: min(41vw, 220px);
-    --listen-top-padding: 4px;
-    padding-block-start: var(--listen-top-padding);
+  .listen-choose-game {
+    /* Keep the answer tile sizing used on short, wide screens. */
+    --listen-header-height: calc(min(41vw, 220px) / 3 + 4px);
   }
 }

@@ -414,6 +414,9 @@ function App() {
       quizOrder.length > 0 &&
       questionPosition < quizOrder.length;
 
+    const answeredQuizQuestions = questionPosition + Number(selectedAnswer !== null);
+    const answeredListenChooseQuestions = listenChooseCorrectCount + listenChooseIncorrectCount;
+
     const showQuizSummary =
       !showMatch &&
       !showMatchResults &&
@@ -434,7 +437,7 @@ function App() {
         onWords={goToWords}
       />
     );
-    const matchRoundCount = Math.ceil(matchOrder.length / 4);
+    const matchedPairCount = matchRound * 4 + matchedItems.length;
 
     return (
       <main
@@ -470,12 +473,12 @@ function App() {
                 </div>
                 <div className="quiz-progress-container">
                   <div className="quiz-progress-counter">
-                    {matchRound + 1} / {matchRoundCount}
+                    {matchedPairCount} / {matchOrder.length}
                   </div>
                   <div className="quiz-progress">
                     <div
                       className="quiz-progress-fill"
-                      style={{ width: `${((matchRound + 1) / matchRoundCount) * 100}%` }}
+                      style={{ width: `${(matchedPairCount / matchOrder.length) * 100}%` }}
                     />
                   </div>
                 </div>
@@ -580,13 +583,13 @@ function App() {
                 </div>
                 <div className="quiz-progress-container">
                   <div className="quiz-progress-counter">
-                    {listenChoosePosition + 1} / {listenChooseOrder.length}
+                    {answeredListenChooseQuestions} / {listenChooseOrder.length}
                   </div>
                   <div className="quiz-progress">
                     <div
                       className="quiz-progress-fill"
                       style={{
-                        width: `${((listenChoosePosition + 1) / listenChooseOrder.length) * 100}%`,
+                        width: `${(answeredListenChooseQuestions / listenChooseOrder.length) * 100}%`,
                       }}
                     />
                   </div>
@@ -657,14 +660,14 @@ function App() {
 
                 <div className="quiz-progress-container">
                   <div className="quiz-progress-counter">
-                    {questionPosition + 1} / {currentItems.length}
+                    {answeredQuizQuestions} / {quizOrder.length}
                   </div>
 
                   <div className="quiz-progress">
                     <div
                       className="quiz-progress-fill"
                       style={{
-                        width: `${((questionPosition + 1) / currentItems.length) * 100}%`,
+                        width: `${(answeredQuizQuestions / quizOrder.length) * 100}%`,
                       }}
                     />
                   </div>
