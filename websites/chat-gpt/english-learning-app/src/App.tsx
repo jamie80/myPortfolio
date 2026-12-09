@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import GameSummary, { GameLayout } from "./GameSummary";
+import ProgressBar from "./ProgressBar";
 import "./App.css";
 import type { LearningItem, CategoryName } from "./types/category";
 import { level1Categories } from "./data/level1";
@@ -471,17 +472,7 @@ function App() {
                   <span>✓ {matchCorrectCount}</span>
                   <span>✕ {matchIncorrectCount}</span>
                 </div>
-                <div className="quiz-progress-container">
-                  <div className="quiz-progress-counter">
-                    {matchedPairCount} / {matchOrder.length}
-                  </div>
-                  <div className="quiz-progress">
-                    <div
-                      className="quiz-progress-fill"
-                      style={{ width: `${(matchedPairCount / matchOrder.length) * 100}%` }}
-                    />
-                  </div>
-                </div>
+                <ProgressBar completed={matchedPairCount} total={matchOrder.length} />
                 <div className="match-grid">
                   {matchOrder
                     .slice(matchRound * 4, matchRound * 4 + 4)
@@ -581,19 +572,10 @@ function App() {
                   <span>✓ {listenChooseCorrectCount}</span>
                   <span>✕ {listenChooseIncorrectCount}</span>
                 </div>
-                <div className="quiz-progress-container">
-                  <div className="quiz-progress-counter">
-                    {answeredListenChooseQuestions} / {listenChooseOrder.length}
-                  </div>
-                  <div className="quiz-progress">
-                    <div
-                      className="quiz-progress-fill"
-                      style={{
-                        width: `${(answeredListenChooseQuestions / listenChooseOrder.length) * 100}%`,
-                      }}
-                    />
-                  </div>
-                </div>
+                <ProgressBar
+                  completed={answeredListenChooseQuestions}
+                  total={listenChooseOrder.length}
+                />
 
                 <button
                   className="image-menu-button listen-speaker"
@@ -658,20 +640,7 @@ function App() {
                   <span>✕ {incorrectCount}</span>
                 </div>
 
-                <div className="quiz-progress-container">
-                  <div className="quiz-progress-counter">
-                    {answeredQuizQuestions} / {quizOrder.length}
-                  </div>
-
-                  <div className="quiz-progress">
-                    <div
-                      className="quiz-progress-fill"
-                      style={{
-                        width: `${(answeredQuizQuestions / quizOrder.length) * 100}%`,
-                      }}
-                    />
-                  </div>
-                </div>
+                <ProgressBar completed={answeredQuizQuestions} total={quizOrder.length} />
 
                 <div className="quiz-image">
                   <LearningImage

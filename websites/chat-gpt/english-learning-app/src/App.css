@@ -777,47 +777,6 @@ html:has(.learning-page) {
   }
 }
 
-.quiz-progress {
-  width: 100%;
-  max-width: 600px;
-  height: 10px;
-  margin: 15px auto 20px;
-  background: #e0f5e9;
-  border-radius: 20px;
-  overflow: hidden;
-}
-
-.quiz-progress-fill {
-  height: 100%;
-  background: #16834a;
-  border-radius: 20px;
-  transition: width 0.4s ease;
-}
-
-:is(.app-quiz, .app-listen-choose, .app-match) .quiz-progress-fill {
-  transition-duration: 300ms;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :is(.app-quiz, .app-listen-choose, .app-match) .quiz-progress-fill {
-    transition: none;
-  }
-}
-
-.quiz-progress-container {
-  width: 100%;
-  max-width: 600px;
-  margin: 20px auto 30px;
-}
-
-.quiz-progress-counter {
-  text-align: right;
-  font-size: 16px;
-  font-weight: bold;
-  color: #555;
-  margin-bottom: 6px;
-}
-
 .summary {
   text-align: center;
   display: flex;
@@ -957,7 +916,7 @@ html:has(.learning-page) {
   height: calc(
     var(--match-image-scale, 1) * clamp(
       54px,
-      (100svh - var(--words-logo-width) / 3 - var(--game-heading-height) - var(--match-controls-height)) / var(--match-rows),
+      (100svh - var(--words-logo-width) / 3 - var(--game-heading-height) - var(--match-controls-height) - var(--progress-bar-extra-height)) / var(--match-rows),
       var(--match-image-max-height)
     )
   );
@@ -1250,6 +1209,7 @@ html:has(.learning-page) {
 }
 
 .game-layout {
+  --progress-bar-extra-height: calc(var(--progress-bar-height) - 12px);
   --quiz-cream: rgba(255, 253, 240, 0.88);
   --quiz-gold: #dfc17b;
   --quiz-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
@@ -1408,28 +1368,60 @@ html:has(.learning-page) {
   box-shadow: var(--quiz-shadow);
 }
 
-:is(.quiz, .match-game) .quiz-progress-container,
+:root {
+  --progress-bar-height: 26px;
+}
+
+@media (width < 600px) {
+  :root {
+    --progress-bar-height: 20px;
+  }
+}
+
+.progress-bar,
 .quiz .quiz-answers {
   width: min(100%, 560px);
   margin: 0;
 }
 
-:is(.quiz, .match-game) .quiz-progress-counter {
+.progress-bar-counter {
   margin-bottom: 2px;
-  color: #17264f;
+  color: #233e69;
   font-size: 15px;
+  font-weight: 700;
+  text-align: right;
 }
 
-:is(.quiz, .match-game) .quiz-progress {
-  height: 12px;
-  margin: 0;
-  border: 1px solid #9dbd8c;
+.progress-bar-frame {
+  height: var(--progress-bar-height);
+  padding: 3px;
+  border: 1px solid #cc901c;
   border-radius: 999px;
-  background: #eaf5e2;
+  background: linear-gradient(#ffe99b, #f4c343 55%, #cc901c);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 55%);
 }
 
-:is(.quiz, .match-game) .quiz-progress-fill {
-  background: linear-gradient(90deg, #278149, #73b84f);
+.progress-bar-track {
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #fffdf0;
+  box-shadow: inset 0 1px 2px rgb(117 77 13 / 22%);
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background:
+    linear-gradient(rgb(255 255 255 / 48%), transparent 48%),
+    linear-gradient(#b5ec69, #78c63b 52%, #318c32);
+  transition: width 300ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar-fill {
+    transition: none;
+  }
 }
 
 .quiz .quiz-image {
@@ -1439,7 +1431,7 @@ html:has(.learning-page) {
   height: clamp(
     92px,
     /* Reserve the logo, navigation, counters, progress, and two answer rows. */
-    calc(100svh - var(--words-logo-width) / 3 - var(--game-heading-height) - 104px - 2 * var(--quiz-answer-height) - 4 * var(--game-gap)),
+    calc(100svh - var(--words-logo-width) / 3 - var(--game-heading-height) - 104px - var(--progress-bar-extra-height) - 2 * var(--quiz-answer-height) - 4 * var(--game-gap)),
     clamp(180px, max(42vw, calc(50svh - 140px)), 280px)
   );
   margin: 0;
@@ -1495,7 +1487,7 @@ html:has(.learning-page) {
   --listen-header-height: calc(var(--words-logo-width) / 3 + 12px);
   --listen-tile-height: clamp(
     68px,
-    calc((100svh - var(--listen-header-height) - var(--game-heading-height) - var(--listen-speaker-size) - 92px - 4 * var(--game-gap)) / 2),
+    calc((100svh - var(--listen-header-height) - var(--game-heading-height) - var(--listen-speaker-size) - 92px - var(--progress-bar-extra-height) - 4 * var(--game-gap)) / 2),
     150px
   );
 }
