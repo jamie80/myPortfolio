@@ -133,16 +133,44 @@ body:has(.app-menu)::before {
   transform: scale(0.97);
 }
 
-@media (width > 800px) {
-  .level-grid .image-menu-button {
+@media (width >= 600px) {
+  .app-home .level-grid .image-menu-button {
     max-width: clamp(145px, calc(54svh - 154px), 225px);
   }
 }
 
-@media (max-width: 800px) {
-  .level-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: clamp(12px, 3vw, 24px);
+@media (width < 1000px) {
+  .app.app-home {
+    padding-inline: clamp(12px, 4vw, 35px);
+  }
+
+  .app-home .header {
+    padding-bottom: clamp(8px, 2vw, 20px);
+  }
+
+  .app-home .logo {
+    width: clamp(360px, calc(40vw + 116px), 520px);
+  }
+
+  .app-home .level-grid {
+    --level-tile-width: clamp(165px, calc(5vw + 135px), 185px);
+    grid-template-columns: repeat(
+      var(--level-columns, 3),
+      minmax(0, var(--level-tile-width))
+    );
+    justify-content: center;
+    gap: clamp(8px, 2vw, 12px) clamp(12px, 3vw, 24px);
+  }
+}
+
+@media (width < 600px) {
+  .app-home .logo {
+    width: clamp(280px, calc(30vw + 188px), 360px);
+  }
+
+  .app-home .level-grid {
+    --level-columns: 2;
+    --level-tile-width: clamp(130px, calc(20vw + 66px), 165px);
   }
 }
 
@@ -365,10 +393,16 @@ footer {
   display: block;
 }
 
-@media (max-width: 800px) {
+@media (width < 750px) {
+  .word-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: clamp(8px, 2vw, 12px);
+  }
+}
+
+@media (width < 550px) {
   .word-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: clamp(8px, 2vw, 12px);
   }
 }
 
@@ -408,14 +442,21 @@ footer {
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 800px) {
+@media (width <= 900px) {
+  .word-grid {
+    width: 100%;
+  }
+
   .word-illustration {
+    /* Keep the same size limit when a column is added or removed. */
+    width: min(100%, 14.5vw);
     aspect-ratio: 1;
     height: auto;
   }
 
   .word-name-plaque {
-    font-size: clamp(12px, 3.5vw, 20px);
+    width: min(100%, clamp(90px, 20vw, 150px));
+    font-size: clamp(14px, 2.5vw, 22px);
   }
 }
 
@@ -423,7 +464,9 @@ footer {
   .app-words .header {
     padding-bottom: 20px;
   }
+}
 
+@media (width > 900px) {
   .word-illustration {
     height: clamp(140px, calc(50svh - 224px), 160px);
   }
@@ -1047,12 +1090,6 @@ footer {
   gap: 12px;
 }
 
-@media (max-width: 720px) {
-  .app-words .header {
-    padding-top: 76px;
-  }
-}
-
 .back-to-categories-button {
   display: inline-flex;
   align-items: center;
@@ -1114,16 +1151,6 @@ footer {
   margin-top: 12px;
 }
 
-@media (max-width: 600px) {
-  .heading-label {
-    width: min(200px, calc(100% - 112px));
-  }
-
-  .app-words .heading-label {
-    width: min(200px, 100%);
-  }
-}
-
 .app-categories .categories-heading {
   display: grid;
   grid-template-columns:
@@ -1159,6 +1186,89 @@ footer {
 .app-categories .categories-heading p {
   grid-column: 1 / -1;
   margin: 0;
+}
+
+@media (width < 1000px) {
+  .app-words {
+    --words-nav-icon-size: 56px;
+    --words-nav-target-size: max(48px, var(--words-nav-icon-size));
+  }
+
+  .app-words .header {
+    padding: 0;
+  }
+
+  .app-words .logo {
+    width: min(406px, 41vw);
+  }
+
+  .words-workspace .workspace-heading {
+    min-height: var(--words-nav-target-size);
+    margin-bottom: 8px;
+  }
+
+  .words-workspace .image-navigation {
+    /* Center in the heading row while keeping the viewport's left inset. */
+    inset-block: auto;
+    align-self: center;
+    gap: 8px;
+  }
+
+  .words-workspace .image-nav-button {
+    display: grid;
+    place-items: center;
+    width: var(--words-nav-target-size);
+    height: var(--words-nav-target-size);
+  }
+
+  .words-workspace .image-nav-button img {
+    width: var(--words-nav-icon-size);
+    height: var(--words-nav-icon-size);
+  }
+
+  .app-words .heading-label {
+    width: min(100%, 240px, calc(24vw + 12px));
+  }
+
+  .words-workspace .word-pronunciation {
+    align-content: start;
+  }
+}
+
+@media (width < 750px) {
+  .app-words {
+    --words-nav-icon-size: 50px;
+  }
+}
+
+@media (width < 550px) {
+  .app-words {
+    --words-nav-icon-size: 44px;
+  }
+}
+
+@media (width < 500px) {
+  .app-words .logo {
+    width: 49.2vw;
+  }
+
+  .app-words .heading-label {
+    width: min(100%, calc(27.6vw + 13.8px));
+  }
+
+  .app-words .words-workspace {
+    /* The menu width also reserves space alongside the grid. */
+    --games-menu-width: max(99px, 24.2vw);
+  }
+
+  .app-words .word-illustration {
+    width: min(100%, 19.575vw);
+  }
+
+  .app-words .word-name-plaque {
+    min-height: 31px;
+    padding-block: 0;
+  }
 }
 
 .quiz {

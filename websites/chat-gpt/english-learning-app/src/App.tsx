@@ -319,29 +319,6 @@ function App() {
     return (
       <main className={showWords ? "app app-menu app-words" : "app"}>
         <header className="header">
-          {showWords && (
-            <nav className="image-navigation" aria-label="Learning navigation">
-              <button
-                type="button"
-                className="image-menu-button image-nav-button"
-                aria-label="Back to levels"
-                onClick={() => {
-                  backToCategories();
-                  setSelectedLevel(null);
-                }}
-              >
-                <img src="/images/navigation/home.webp" alt="" />
-              </button>
-              <button
-                type="button"
-                className="image-menu-button image-nav-button"
-                aria-label="Back to categories"
-                onClick={backToCategories}
-              >
-                <img src="/images/navigation/categories.webp" alt="" />
-              </button>
-            </nav>
-          )}
           <img
             className="logo"
             src="/images/brand/kedumi-logo-main.png"
@@ -679,6 +656,27 @@ function App() {
             <div className="words-workspace">
               <section aria-labelledby="words-heading">
                 <div className="categories-heading graphic-heading workspace-heading">
+                  <nav className="image-navigation" aria-label="Learning navigation">
+                    <button
+                      type="button"
+                      className="image-menu-button image-nav-button"
+                      aria-label="Back to levels"
+                      onClick={() => {
+                        backToCategories();
+                        setSelectedLevel(null);
+                      }}
+                    >
+                      <img src="/images/navigation/home.webp" alt="" />
+                    </button>
+                    <button
+                      type="button"
+                      className="image-menu-button image-nav-button"
+                      aria-label="Back to categories"
+                      onClick={backToCategories}
+                    >
+                      <img src="/images/navigation/categories.webp" alt="" />
+                    </button>
+                  </nav>
                   <h1 id="words-heading">
                     {selectedCategoryData?.labelImage ? (
                       <img
