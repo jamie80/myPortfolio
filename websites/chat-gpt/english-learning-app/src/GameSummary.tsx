@@ -23,7 +23,7 @@ export function GameLayout({ navigation, heading, children }: GameLayoutProps) {
 type GameSummaryProps = Omit<GameLayoutProps, "children"> & {
   correctCount: number;
   incorrectCount: number;
-  questionCount: number;
+  totalCount: number;
   onReplay: () => void;
   rewardAudio: ReturnType<typeof createRewardAudio>;
 };
@@ -33,11 +33,11 @@ export default function GameSummary({
   heading,
   correctCount,
   incorrectCount,
-  questionCount,
+  totalCount,
   onReplay,
   rewardAudio,
 }: GameSummaryProps) {
-  const percentage = questionCount > 0 ? (correctCount / questionCount) * 100 : 0;
+  const percentage = totalCount > 0 ? (correctCount / totalCount) * 100 : 0;
   const stars = percentage >= 80 ? 3 : percentage >= 50 ? 2 : 1;
 
   useEffect(() => {

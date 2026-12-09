@@ -257,11 +257,6 @@ function App() {
 
   const matchTotalAttempts = matchCorrectCount + matchIncorrectCount;
 
-  const matchPercentage =
-    matchTotalAttempts > 0
-      ? Math.round((matchCorrectCount / matchTotalAttempts) * 100)
-      : 0;
-
   const startQuiz = () => {
     rewardAudio.stop();
     rewardAudio.unlock();
@@ -376,8 +371,11 @@ function App() {
   }, [showMatch, matchRoundComplete, matchRound, matchOrder]);
 
   const startMatch = () => {
+    rewardAudio.stop();
+    rewardAudio.unlock();
     const randomOrder = shuffleArray(currentItems.map((_, index) => index));
 
+    setShowMatchResults(false);
     setMatchOrder(randomOrder);
     setMatchRound(0);
     setMatchedItems([]);
@@ -423,9 +421,10 @@ function App() {
       quizOrder.length > 0 &&
       !showQuizQuestion;
     const showGameSummary =
-      showQuizSummary || (showListenChoose && !showListenChooseQuestion);
+      showMatchResults || showQuizSummary || (showListenChoose && !showListenChooseQuestion);
 
     const quizHeading = { title: "Quiz", image: quizImage };
+    const matchHeading = { title: "Match", image: matchImage };
     const listenChooseHeading = { title: "Listen & Choose", image: listenChooseImage };
 
     const gameNavigation = (
@@ -462,12 +461,8 @@ function App() {
         </header>
 
         <section className="learning-page">
-          {showMatchResults && (
-            <div className="learning-navigation">{gameNavigation}</div>
-          )}
-
           {showMatch ? (
-            <GameLayout navigation={gameNavigation} heading={{ title: "Match", image: matchImage }}>
+            <GameLayout navigation={gameNavigation} heading={matchHeading}>
               <div className="match-game">
                 <div className="learning-stats">
                   <span>✓ {matchCorrectCount}</span>
@@ -564,25 +559,15 @@ function App() {
               </div>
             </GameLayout>
           ) : showMatchResults ? (
-            <div className="summary">
-              <div className="summary-rating">
-                {matchPercentage >= 60 ? "★" : "☆"}
-              </div>
-
-              <div className="summary-percentage">
-                <strong>{matchPercentage}%</strong>
-              </div>
-
-              <button
-                className="start-learning-button"
-                onClick={() => {
-                  setShowMatchResults(false);
-                  startMatch();
-                }}
-              >
-                PLAY AGAIN ↻
-              </button>
-            </div>
+            <GameSummary
+              navigation={gameNavigation}
+              heading={matchHeading}
+              correctCount={matchCorrectCount}
+              incorrectCount={matchIncorrectCount}
+              totalCount={matchTotalAttempts}
+              onReplay={startMatch}
+              rewardAudio={rewardAudio}
+            />
           ) : showListenChooseQuestion ? (
             <GameLayout
               navigation={gameNavigation}
@@ -658,7 +643,7 @@ function App() {
               heading={listenChooseHeading}
               correctCount={listenChooseCorrectCount}
               incorrectCount={listenChooseIncorrectCount}
-              questionCount={listenChooseOrder.length}
+              totalCount={listenChooseOrder.length}
               onReplay={startListenChoose}
               rewardAudio={rewardAudio}
             />
@@ -741,7 +726,7 @@ function App() {
               heading={quizHeading}
               correctCount={correctCount}
               incorrectCount={incorrectCount}
-              questionCount={quizOrder.length}
+              totalCount={quizOrder.length}
               onReplay={startQuiz}
               rewardAudio={rewardAudio}
             />
