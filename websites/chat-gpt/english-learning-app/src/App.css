@@ -593,7 +593,7 @@ footer {
   color: #435bd2;
 }
 
-.summary button {
+.summary button:where(:not(.image-menu-button)) {
   background: #435bd2;
   color: white;
   border: none;
@@ -604,12 +604,12 @@ footer {
   cursor: pointer;
 }
 
-.summary button {
+.summary button:where(:not(.image-menu-button)) {
   margin: 8px;
   min-width: 150px;
 }
 
-.summary button:hover {
+.summary button:where(:not(.image-menu-button)):hover {
   transform: translateY(-2px);
 }
 
@@ -1291,6 +1291,9 @@ footer {
 }
 
 .game-layout {
+  --quiz-cream: rgba(255, 253, 240, 0.88);
+  --quiz-gold: #dfc17b;
+  --quiz-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
   --game-heading-height: calc(max(var(--learning-nav-target-size), var(--learning-game-graphic-width) / 3) + 8px);
   --quiz-answer-height: clamp(44px, 8svh, 58px);
   grid-template-columns: max-content minmax(0, 1fr);
@@ -1299,9 +1302,6 @@ footer {
 }
 
 :is(.quiz, .match-game) {
-  --quiz-cream: rgba(255, 253, 240, 0.88);
-  --quiz-gold: #dfc17b;
-  --quiz-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
   --game-gap: clamp(5px, 1.25svh, 10px);
   display: grid;
   justify-items: center;
@@ -1309,7 +1309,7 @@ footer {
   text-align: center;
 }
 
-.game-layout > :is(.quiz, .match-game) {
+.game-layout > :is(.quiz, .match-game, .game-summary) {
   grid-column: 1 / -1;
 }
 
@@ -1327,6 +1327,85 @@ footer {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.game-summary {
+  width: min(100%, 500px);
+  margin: 0 auto;
+  padding: clamp(8px, 2svh, 16px) clamp(12px, 4vw, 25px);
+  gap: clamp(5px, 1.3svh, 12px);
+  border: 2px solid var(--quiz-gold);
+  background: var(--quiz-cream);
+  box-shadow: var(--quiz-shadow);
+}
+
+.summary-stars {
+  --summary-star-size: clamp(32px, min(15vw, 11svh), 72px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(4px, 2vw, 12px);
+}
+
+.summary-stars img {
+  display: block;
+  width: var(--summary-star-size);
+  height: auto;
+}
+
+.summary-stars img:nth-child(2) {
+  width: calc(1.2 * var(--summary-star-size));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .summary-star-earned {
+    animation: summary-star-pop 420ms ease-out backwards;
+  }
+
+  .summary-star-earned:nth-child(2) {
+    animation-delay: 200ms;
+  }
+
+  .summary-star-earned:nth-child(3) {
+    animation-delay: 400ms;
+  }
+}
+
+@keyframes summary-star-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+
+  75% {
+    transform: scale(0.94);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.game-summary .summary-stats {
+  margin: 0;
+}
+
+.summary-replay {
+  width: min(100%, 280px);
+}
+
+.game-summary .summary-stats > div {
+  padding: clamp(5px, 1.4svh, 12px) 8px;
+}
+
+.game-summary .summary-percentage {
+  font-size: clamp(42px, 8svh, 64px);
+  line-height: 1.05;
 }
 
 :is(.quiz, .match-game) .learning-stats {

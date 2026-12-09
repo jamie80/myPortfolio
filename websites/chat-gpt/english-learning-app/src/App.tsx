@@ -4,6 +4,7 @@ import "./App.css";
 import type { LearningItem, CategoryName } from "./types/category";
 import { level1Categories } from "./data/level1";
 import { level2Categories } from "./data/level2";
+import { createRewardAudio } from "./rewardAudio";
 
 const categoryColors = [
   { background: "#fff0d9", border: "#edc477" },
@@ -197,11 +198,17 @@ function App() {
   const [listenChoosePosition, setListenChoosePosition] = useState(0);
   const [listenChooseOptions, setListenChooseOptions] = useState<number[][]>([]);
   const [listenChooseResult, setListenChooseResult] = useState(initialListenChooseResult);
+  const [listenChooseReward] = useState(createRewardAudio);
   const {
     selectedAnswer: listenChooseSelectedAnswer,
     correctCount: listenChooseCorrectCount,
     incorrectCount: listenChooseIncorrectCount,
   } = listenChooseResult;
+  const listenChoosePercentage = listenChooseOrder.length > 0
+    ? (listenChooseCorrectCount / listenChooseOrder.length) * 100
+    : 0;
+  const listenChooseStars =
+    listenChoosePercentage >= 80 ? 3 : listenChoosePercentage >= 50 ? 2 : 1;
 
   const [showMatch, setShowMatch] = useState(false);
   const [matchOrder, setMatchOrder] = useState<number[]>([]);
@@ -214,6 +221,14 @@ function App() {
   const [matchIncorrectCount, setMatchIncorrectCount] = useState(0);
   const [matchIncorrectItem, setMatchIncorrectItem] = useState<number | null>(null);
   const [showMatchResults, setShowMatchResults] = useState(false);
+  const showListenChoose =
+    showLearning &&
+    !showMatch &&
+    !showMatchResults &&
+    listenChooseOrder.length > 0;
+  const showListenChooseQuestion =
+    showListenChoose && listenChoosePosition < listenChooseOrder.length;
+  const showListenChooseSummary = showListenChoose && !showListenChooseQuestion;
 
   const resetQuiz = () => {
     setQuizOrder([]);
@@ -225,6 +240,7 @@ function App() {
   };
 
   const resetListenChoose = () => {
+    listenChooseReward.stop();
     setListenChooseOrder([]);
     setListenChoosePosition(0);
     setListenChooseOptions([]);
@@ -288,6 +304,8 @@ function App() {
   };
 
   const startListenChoose = () => {
+    listenChooseReward.stop();
+    listenChooseReward.unlock();
     const questionCount = Math.min(8, currentItems.length);
     const randomOrder = shuffleArray(
       currentItems.map((_, index) => index),
@@ -312,6 +330,7 @@ function App() {
     }
 
     const correct = answer === listenChooseOrder[listenChoosePosition];
+    listenChooseReward.unlock();
     setListenChooseResult((result) => {
       if (result.selectedAnswer !== null) return result;
 
@@ -356,6 +375,15 @@ function App() {
 
     return () => clearTimeout(timer);
   }, [listenChooseSelectedAnswer]);
+
+  useEffect(() => () => listenChooseReward.dispose(), [listenChooseReward]);
+
+  useEffect(() => {
+    if (!showListenChooseSummary) return;
+
+    listenChooseReward.play(listenChooseStars);
+    return () => listenChooseReward.stop();
+  }, [showListenChooseSummary, listenChooseStars, listenChooseReward]);
 
   useEffect(() => {
     if (!showMatch || !matchRoundComplete) {
@@ -422,11 +450,7 @@ function App() {
       quizOrder.length > 0 &&
       questionPosition < quizOrder.length;
 
-    const showListenChooseQuestion =
-      !showMatch &&
-      !showMatchResults &&
-      listenChooseOrder.length > 0 &&
-      listenChoosePosition < listenChooseOrder.length;
+    const listenChooseHeading = { title: "Listen & Choose", image: listenChooseImage };
 
     const gameNavigation = (
       <Navigation
@@ -446,7 +470,7 @@ function App() {
               ? "app app-menu app-quiz"
               : showMatch
                 ? "app app-menu app-match"
-                : showListenChooseQuestion
+                : showListenChoose
                   ? "app app-menu app-listen-choose"
                   : "app"
         }
@@ -460,7 +484,7 @@ function App() {
         </header>
 
         <section className="learning-page">
-          {!showWords && !showQuizQuestion && !showMatch && !showListenChooseQuestion && (
+          {!showWords && !showQuizQuestion && !showMatch && !showListenChoose && (
             <div className="learning-navigation">{gameNavigation}</div>
           )}
 
@@ -584,7 +608,7 @@ function App() {
           ) : showListenChooseQuestion ? (
             <GameLayout
               navigation={gameNavigation}
-              heading={{ title: "Listen & Choose", image: listenChooseImage }}
+              heading={listenChooseHeading}
             >
               <div className="quiz listen-choose-game">
                 <div className="learning-stats" aria-live="polite">
@@ -650,35 +674,53 @@ function App() {
 
               </div>
             </GameLayout>
-          ) : listenChooseOrder.length > 0 ? (
-            <div className="summary">
-              <div className="summary-rating">
-                {listenChooseCorrectCount >= 5 ? "\u2605" : "\u2606"}
-              </div>
-              <div className="summary-stats">
-                <div>
-                  <span>{"\u2713"}</span>
-                  <strong>{listenChooseCorrectCount}</strong>
+          ) : showListenChoose ? (
+            <GameLayout navigation={gameNavigation} heading={listenChooseHeading}>
+              <div className="summary game-summary">
+                <div
+                  className="summary-stars"
+                  role="img"
+                  aria-label={`${listenChooseStars} out of 3 stars`}
+                >
+                  {[1, 2, 3].map((star) => {
+                    const earned = star <= listenChooseStars;
+                    return (
+                      <img
+                        key={star}
+                        className={earned ? "summary-star-earned" : undefined}
+                        src={earned
+                          ? "/images/games/star-gold.webp"
+                          : "/images/games/star-inactive.webp"}
+                        alt=""
+                        width={256}
+                        height={256}
+                      />
+                    );
+                  })}
                 </div>
-                <div>
-                  <span>{"\u2715"}</span>
-                  <strong>{listenChooseIncorrectCount}</strong>
+                <div className="summary-stats">
+                  <div>
+                    <span>{"\u2713"}</span>
+                    <strong>{listenChooseCorrectCount}</strong>
+                  </div>
+                  <div>
+                    <span>{"\u2715"}</span>
+                    <strong>{listenChooseIncorrectCount}</strong>
+                  </div>
                 </div>
+                <div className="summary-percentage">
+                  <strong>{Math.round(listenChoosePercentage)}%</strong>
+                </div>
+                <button
+                  className="image-menu-button summary-replay"
+                  type="button"
+                  aria-label="Play again"
+                  onClick={startListenChoose}
+                >
+                  <img src="/images/games/play-again.webp" alt="" width={840} height={280} />
+                </button>
               </div>
-              <div className="summary-percentage">
-                <strong>
-                  {Math.round(
-                    (listenChooseCorrectCount / listenChooseOrder.length) * 100,
-                  )}%
-                </strong>
-              </div>
-              <button
-                className="start-learning-button"
-                onClick={startListenChoose}
-              >
-                PLAY AGAIN {"\u21bb"}
-              </button>
-            </div>
+            </GameLayout>
           ) : showQuizQuestion ? (
             <GameLayout navigation={gameNavigation} heading={{ title: "Quiz", image: quizImage }}>
               <div className="quiz">
