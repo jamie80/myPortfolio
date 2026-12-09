@@ -70,15 +70,15 @@ body:has(.app-menu)::before {
 
 /* HOME */
 
-.app:is(.app-home, .app-level-one, .app-words) {
+.app:is(.app-home, .app-words) {
   padding-block: 12px;
 }
 
-:is(.app-home, .app-level-one, .app-words) .header {
+:is(.app-home, .app-words) .header {
   padding: 0 0 32px;
 }
 
-:is(.app-home, .app-level-one, .app-words) .logo {
+:is(.app-home, .app-words) .logo {
   width: 580px;
 }
 
@@ -87,22 +87,13 @@ body:has(.app-menu)::before {
   max-width: 70%;
 }
 
-.level-grid,
-.category-image-grid {
+.level-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px 24px;
   max-width: 760px;
   margin-inline: auto;
   justify-items: center;
-}
-
-.category-image-grid {
-  --category-button-width: clamp(106px, calc(50svh - 190px), 190px);
-  grid-template-columns: repeat(4, minmax(0, var(--category-button-width)));
-  column-gap: 12px;
-  justify-content: center;
-  max-width: none;
 }
 
 .image-menu-button {
@@ -153,10 +144,6 @@ body:has(.app-menu)::before {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: clamp(12px, 3vw, 24px);
   }
-
-  .category-image-grid {
-    grid-template-columns: repeat(2, minmax(0, 190px));
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -172,10 +159,63 @@ body:has(.app-menu)::before {
   margin-bottom: 25px;
 }
 
-.category-grid {
+.app.app-categories {
+  --category-columns: 4;
+  --category-tile-width: clamp(145px, calc(5.625vw + 122.5px), 194px);
+  --category-logo-width: min(clamp(230px, calc(35vw + 130px), 580px), max(180px, 70svh));
+  --category-label-width: clamp(110px, 30vw, 240px);
+  --category-tile-height-limit: max(120px, calc(50svh - 92px));
+  --category-nav-icon-size: clamp(44px, 6.7vw, 64px);
+  --category-nav-target-size: max(48px, var(--category-nav-icon-size));
+  padding: 12px clamp(12px, 3vw, 35px);
+}
+
+.app-categories .header {
+  padding: 0;
+}
+
+.app-categories .logo {
+  width: var(--category-logo-width);
+}
+
+.app-categories :is(.category-grid, .category-image-grid) {
+  --category-track-width: min(var(--category-tile-width), var(--category-tile-height-limit));
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 22px;
+  grid-template-columns: repeat(
+    var(--category-columns),
+    minmax(0, var(--category-track-width))
+  );
+  grid-auto-rows: 1fr;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 12px);
+}
+
+@media (width >= 800px) {
+  .app.app-categories {
+    /* Both graphics are 3:1. Reserve space for them, the padding and the row gap. */
+    --category-tile-height-limit: max(
+      120px,
+      calc((100svh - var(--category-logo-width) / 3 - var(--category-label-width) / 3 - 46px) / 2)
+    );
+  }
+}
+
+@media (width < 800px) {
+  .app.app-categories {
+    --category-columns: 3;
+  }
+}
+
+@media (width < 550px) {
+  .app.app-categories {
+    --category-columns: 2;
+  }
+}
+
+@media (width < 400px) {
+  .app.app-categories {
+    --category-tile-width: clamp(115px, calc(20vw + 65px), 145px);
+  }
 }
 
 .category-card {
@@ -227,6 +267,7 @@ body:has(.app-menu)::before {
 .category-image {
   display: block;
   width: 120px;
+  max-width: 100%;
   height: 120px;
   object-fit: contain;
   margin: 0 auto 8px;
@@ -261,19 +302,9 @@ footer {
 
 /* MOBILE */
 
-@media (max-width: 800px) {
-  .category-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
 @media (max-width: 500px) {
   .app {
     padding: 15px;
-  }
-
-  .category-grid {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -1016,23 +1047,6 @@ footer {
   gap: 12px;
 }
 
-@media (max-width: 760px) {
-  .app-menu:not(.app-words) .header:has(> .image-navigation) {
-    position: relative;
-  }
-
-  .app-menu:not(.app-words) .image-navigation {
-    inset: calc(100% - 24px) auto auto 0;
-  }
-}
-
-@media (max-width: 600px) {
-  .app-menu:not(.app-words) .image-nav-button {
-    width: 48px;
-    height: 48px;
-  }
-}
-
 @media (max-width: 720px) {
   .app-words .header {
     padding-top: 76px;
@@ -1108,6 +1122,43 @@ footer {
   .app-words .heading-label {
     width: min(200px, 100%);
   }
+}
+
+.app-categories .categories-heading {
+  display: grid;
+  grid-template-columns:
+    minmax(var(--category-nav-target-size), 1fr)
+    minmax(0, auto)
+    minmax(var(--category-nav-target-size), 1fr);
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.app-categories .image-navigation {
+  position: static;
+  justify-self: start;
+}
+
+.app-categories .image-nav-button {
+  display: grid;
+  place-items: center;
+  width: var(--category-nav-target-size);
+  height: var(--category-nav-target-size);
+}
+
+.app-categories .image-nav-button img {
+  width: var(--category-nav-icon-size);
+  height: var(--category-nav-icon-size);
+}
+
+.app-categories .heading-label {
+  width: var(--category-label-width);
+}
+
+.app-categories .categories-heading p {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 
 .quiz {

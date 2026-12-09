@@ -735,21 +735,9 @@ function App() {
 
   return (
     <main
-      className={`app app-menu${selectedLevel === null ? " app-home" : ""}${useCategoryImageButtons ? " app-level-one" : ""}`}
+      className={`app app-menu${selectedLevel === null ? " app-home" : " app-categories"}`}
     >
       <header className="header">
-        {selectedLevel !== null && (
-          <nav className="image-navigation" aria-label="Level navigation">
-            <button
-              type="button"
-              className="image-menu-button image-nav-button"
-              aria-label="Back to levels"
-              onClick={() => setSelectedLevel(null)}
-            >
-              <img src="/images/navigation/home.webp" alt="" />
-            </button>
-          </nav>
-        )}
         <img
           className="logo"
           src="/images/brand/kedumi-logo-main.png"
@@ -760,6 +748,16 @@ function App() {
       <section className="categories">
         {selectedLevel !== null && (
           <div className="categories-heading graphic-heading">
+            <nav className="image-navigation" aria-label="Level navigation">
+              <button
+                type="button"
+                className="image-menu-button image-nav-button"
+                aria-label="Back to levels"
+                onClick={() => setSelectedLevel(null)}
+              >
+                <img src="/images/navigation/home.webp" alt="" />
+              </button>
+            </nav>
             <h1>
               <img
                 className="heading-label"
