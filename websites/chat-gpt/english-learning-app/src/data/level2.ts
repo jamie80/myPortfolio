@@ -52,4 +52,21 @@ export const level2Categories: Category[] = [
       { name: "Light green", image: "/images/level2/Light green.webp" },
     ],
   },
+  {
+    id: "numbers-2",
+    name: "Numbers",
+    occurrence: 2,
+    description: "Count from nine to sixteen!",
+    level: 2,
+    words: [
+      { name: "Nine", image: "/images/level2/Nine.webp" },
+      { name: "Ten", image: "/images/level2/Ten.webp" },
+      { name: "Eleven", image: "/images/level2/Eleven.webp" },
+      { name: "Twelve", image: "/images/level2/Twelve.webp" },
+      { name: "Thirteen", image: "/images/level2/Thirteen.webp" },
+      { name: "Fourteen", image: "/images/level2/Fourteen.webp" },
+      { name: "Fifteen", image: "/images/level2/Fifteen.webp" },
+      { name: "Sixteen", image: "/images/level2/Sixteen.webp" },
+    ],
+  },
 ];
