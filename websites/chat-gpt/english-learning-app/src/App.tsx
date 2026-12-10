@@ -757,24 +757,22 @@ function App() {
               <section aria-labelledby="words-heading">
                 <div className="categories-heading graphic-heading workspace-heading">
                   <Navigation onHome={goHome} onCategories={goToCategories} />
-                  <h1 id="words-heading">
+                  <h1 id="words-heading" aria-label={categoryName}>
                     {artwork ? (
-                      <>
-                        <img
-                          className="heading-label"
-                          src={artwork.heading}
-                          alt={categoryName}
-                          width={768}
-                          height={256}
-                        />
-                        {selectedCategoryData.occurrence > 1 && (
-                          <span className="category-heading-occurrence" aria-hidden="true">
-                            ({selectedCategoryData.occurrence})
-                          </span>
-                        )}
-                      </>
+                      <img
+                        className="heading-label"
+                        src={artwork.heading}
+                        alt={categoryName}
+                        width={768}
+                        height={256}
+                      />
                     ) : (
-                      categoryName
+                      selectedCategoryData.name
+                    )}
+                    {selectedCategoryData.occurrence > 1 && (
+                      <span className="category-occurrence-badge" aria-hidden="true">
+                        {selectedCategoryData.occurrence}
+                      </span>
                     )}
                   </h1>
                 </div>

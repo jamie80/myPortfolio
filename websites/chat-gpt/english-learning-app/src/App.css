@@ -886,21 +886,17 @@ body::before {
 
 .words-workspace .workspace-heading h1 {
   position: relative;
+  container-type: inline-size;
   grid-row: 1;
   width: min(100%, var(--words-label-width));
   font-size: clamp(16px, 4vw, 36px);
   overflow-wrap: anywhere;
 }
 
-.category-heading-occurrence {
-  position: absolute;
-  inset-inline-start: 100%;
-  top: 50%;
-  translate: 0 -50%;
-  margin-inline-start: 4px;
-  color: #17264f;
-  font: 800 clamp(14px, 3vw, 26px) / 1 Arial, sans-serif;
-  white-space: nowrap;
+.words-workspace .workspace-heading .category-occurrence-badge {
+  inset: -5% 1% auto auto;
+  width: 15%;
+  font-size: clamp(9px, 8cqi, 20px);
 }
 
 .words-workspace .workspace-heading .image-navigation {
