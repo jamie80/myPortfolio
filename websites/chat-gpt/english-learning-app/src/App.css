@@ -467,6 +467,7 @@ footer {
 
 .word-name-plaque {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   width: min(100%, 150px);
   min-height: var(--word-plaque-height);
@@ -478,7 +479,35 @@ footer {
     "Arial Rounded MT Bold",
     "Trebuchet MS",
     sans-serif;
-  overflow-wrap: anywhere;
+}
+
+.fitted-text {
+  position: relative;
+  display: block;
+  width: max-content;
+  min-width: 0;
+  max-width: 100%;
+  text-align: center;
+  overflow-wrap: normal;
+}
+
+.fitted-text-size {
+  /* Keep the original single-line layout while the visible text is fitted. */
+  display: block;
+  visibility: hidden;
+  overflow: clip;
+  white-space: nowrap;
+}
+
+.fitted-text-content {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.fitted-text-content > span {
+  white-space: nowrap;
 }
 
 .word-name-plaque:only-child {
@@ -973,6 +1002,7 @@ footer {
 
 .match-drop-zone {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   min-height: 34px;
   margin-top: 4px;
@@ -989,6 +1019,7 @@ footer {
 
 .match-word {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   flex: 0 1 calc((100% - 8px) / 2);
   min-width: 0;
@@ -1023,8 +1054,6 @@ footer {
   color: #267548;
   font-size: clamp(14px, 3vw, 18px);
   font-weight: bold;
-  overflow-wrap: anywhere;
-  justify-content: center;
 }
 
 .match-drop-zone.incorrect {
@@ -1526,6 +1555,7 @@ footer {
 
 .quiz .quiz-image {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   width: min(100%, 280px);
   height: clamp(

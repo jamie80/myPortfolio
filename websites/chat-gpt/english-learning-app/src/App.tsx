@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import type { PointerEvent } from "react";
 import GameSummary, { GameLayout } from "./GameSummary";
 import ProgressBar from "./ProgressBar";
+import FittedText from "./FittedText";
 import "./App.css";
 import type { LearningItem, CategoryName } from "./types/category";
 import { level1Categories } from "./data/level1";
@@ -93,7 +94,7 @@ function LearningImage({ item }: LearningImageProps) {
     return <img src={item.image} alt={item.name} />;
   }
 
-  return <span>{item.name}</span>;
+  return <FittedText text={item.name} />;
 }
 
 type NavigationProps = {
@@ -570,8 +571,9 @@ function App() {
                           }`}
                           data-match-index={itemIndex}
                         >
-                          {matchedItems.includes(itemIndex) &&
-                            currentItems[itemIndex].name}
+                          {matchedItems.includes(itemIndex) && (
+                            <FittedText text={currentItems[itemIndex].name} />
+                          )}
                         </div>
                       </div>
                     ))}
@@ -589,7 +591,7 @@ function App() {
                       onPointerCancel={finishMatchDrag}
                       onLostPointerCapture={finishMatchDrag}
                     >
-                      {currentItems[itemIndex].name}
+                      <FittedText text={currentItems[itemIndex].name} />
                     </div>
                   ))}
                 </div>
@@ -719,7 +721,7 @@ function App() {
                         }
                       }}
                     >
-                      <span>{currentItems[animalIndex].name}</span>
+                      <FittedText text={currentItems[animalIndex].name} />
 
                       {selectedAnswer !== null &&
                         animalIndex === quizOrder[questionPosition] && (
@@ -778,7 +780,9 @@ function App() {
                           <img src={item.image} alt="" />
                         </span>
                       )}
-                      <span className="word-name-plaque">{item.name}</span>
+                      <span className="word-name-plaque">
+                        <FittedText text={item.name} />
+                      </span>
                     </button>
                   ))}
                 </div>
