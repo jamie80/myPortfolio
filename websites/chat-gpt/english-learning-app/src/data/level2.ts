@@ -35,4 +35,21 @@ export const level2Categories: Category[] = [
       { name: "Yogurt", image: "/images/level2/Yogurt.webp" },
     ],
   },
+  {
+    id: "colors-2",
+    name: "Colors",
+    occurrence: 2,
+    description: "Discover more colors!",
+    level: 2,
+    words: [
+      { name: "Brown", image: "/images/level2/Brown.webp" },
+      { name: "Gray", image: "/images/level2/Gray.webp" },
+      { name: "Gold", image: "/images/level2/Gold.webp" },
+      { name: "Silver", image: "/images/level2/Silver.webp" },
+      { name: "Pink", image: "/images/level2/Pink.webp" },
+      { name: "Light blue", image: "/images/level2/Light blue.webp" },
+      { name: "Dark blue", image: "/images/level2/Dark blue.webp" },
+      { name: "Light green", image: "/images/level2/Light green.webp" },
+    ],
+  },
 ];
