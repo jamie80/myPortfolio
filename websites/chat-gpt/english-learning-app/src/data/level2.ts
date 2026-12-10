@@ -18,4 +18,21 @@ export const level2Categories: Category[] = [
       { name: "Camel", image: "/images/level2/Camel.webp" },
     ],
   },
+  {
+    id: "food-2",
+    name: "Food",
+    occurrence: 2,
+    description: "Learn more food words!",
+    level: 2,
+    words: [
+      { name: "Cucumber", image: "/images/level2/Cucumber.webp" },
+      { name: "Carrot", image: "/images/level2/Carrot.webp" },
+      { name: "Potato", image: "/images/level2/Potato.webp" },
+      { name: "Onion", image: "/images/level2/Onion.webp" },
+      { name: "Grapes", image: "/images/level2/Grapes.webp" },
+      { name: "Cherries", image: "/images/level2/Cherries.webp" },
+      { name: "Sausage", image: "/images/level2/Sausage.webp" },
+      { name: "Yogurt", image: "/images/level2/Yogurt.webp" },
+    ],
+  },
 ];
