@@ -96,17 +96,6 @@ function LearningImage({ item }: LearningImageProps) {
   return <span>{item.name}</span>;
 }
 
-function speakWord(word: string) {
-  const utterance = new SpeechSynthesisUtterance(word);
-
-  utterance.lang = "en-US";
-  utterance.rate = 0.85;
-  utterance.pitch = 1;
-
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(utterance);
-}
-
 type NavigationProps = {
   onHome: () => void;
   onCategories?: () => void;
@@ -166,6 +155,19 @@ function App() {
     ? "category-image-grid"
     : "category-grid";
   const [rewardAudio] = useState(createRewardAudio);
+
+  const speakWord = (word: string) => {
+    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== "function") return;
+
+    rewardAudio.stop();
+    const utterance = new SpeechSynthesisUtterance(word);
+    utterance.lang = "en-US";
+    utterance.rate = 0.85;
+    utterance.pitch = 1;
+
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  };
 
   // QUIZ STATE
 
@@ -298,6 +300,7 @@ function App() {
 
   const chooseListenChooseAnswer = (answer: number) => {
     if (
+      listenChooseSelectedAnswer !== null ||
       listenChooseOrder.length === 0 ||
       listenChoosePosition >= listenChooseOrder.length
     ) {
@@ -305,7 +308,6 @@ function App() {
     }
 
     const correct = answer === listenChooseOrder[listenChoosePosition];
-    rewardAudio.unlock();
     setListenChooseResult((result) => {
       if (result.selectedAnswer !== null) return result;
 
@@ -315,6 +317,8 @@ function App() {
         incorrectCount: result.incorrectCount + (correct ? 0 : 1),
       };
     });
+    if (correct) rewardAudio.unlock();
+    else rewardAudio.playIncorrectSound();
   };
 
   useEffect(() => {
@@ -447,6 +451,7 @@ function App() {
       if (wordIndex !== itemIndex) {
         setMatchIncorrectCount((prev) => prev + 1);
         setMatchIncorrectItem(itemIndex);
+        rewardAudio.playIncorrectSound();
         return;
       }
 
@@ -710,6 +715,7 @@ function App() {
                           speakWord(currentItems[animalIndex].name);
                         } else {
                           setIncorrectCount((count) => count + 1);
+                          rewardAudio.playIncorrectSound();
                         }
                       }}
                     >

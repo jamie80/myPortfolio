@@ -42,6 +42,7 @@ body {
 
 body:has(.app-menu) {
   --muted-background-overlay: rgba(59, 86, 117, 0.35);
+  --background-contrast: 0.75;
   isolation: isolate;
 }
 
@@ -58,7 +59,7 @@ body:has(.app-menu)::before {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  filter: saturate(0.4);
+  filter: saturate(0.4) contrast(var(--background-contrast));
 }
 
 body:has(.app-menu)::after {
