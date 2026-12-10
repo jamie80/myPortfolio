@@ -7,14 +7,19 @@
   box-sizing: border-box;
 }
 
+html:root,
+body {
+  background-color: #dadde0;
+}
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background: #f4f6ff;
   color: #29345a;
 }
 
 .app {
+  --ui-saturation: 0.7;
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
@@ -38,32 +43,41 @@ body {
   object-fit: contain;
 }
 
-/* MENU BACKGROUND */
+.app
+  :is(
+    .logo,
+    .level-grid .image-menu-button img,
+    .category-image-grid .image-menu-button img,
+    .category-card .category-image,
+    .image-nav-button img,
+    .game-buttons .image-menu-button img,
+    .listen-speaker img,
+    .summary-replay img,
+    .heading-label,
+    .game-title img
+  ) {
+  filter: saturate(var(--ui-saturation));
+}
 
-body:has(.app-menu) {
-  --muted-background-overlay: rgba(59, 86, 117, 0.35);
+/* APP BACKGROUND */
+
+body {
+  --background-opacity: 0.6;
   --background-contrast: 0.75;
   isolation: isolate;
 }
 
-body:has(.app-menu)::before,
-body:has(.app-menu)::after {
+body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
-}
-
-body:has(.app-menu)::before {
+  opacity: var(--background-opacity);
   background-image: url("/images/backgrounds/kedumi-background.webp");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
   filter: saturate(0.4) contrast(var(--background-contrast));
-}
-
-body:has(.app-menu)::after {
-  background-color: var(--muted-background-overlay);
 }
 
 #root:has(> .app-menu) {
@@ -72,7 +86,14 @@ body:has(.app-menu)::after {
 
 /* HOME */
 
-.app:is(.app-home, .app-words, .app-quiz, .app-match, .app-listen-choose, .app-game-summary) {
+.app:is(
+  .app-home,
+  .app-words,
+  .app-quiz,
+  .app-match,
+  .app-listen-choose,
+  .app-game-summary
+) {
   padding-block: 12px;
 }
 
@@ -187,7 +208,10 @@ body:has(.app-menu)::after {
 .app.app-categories {
   --category-columns: 4;
   --category-tile-width: clamp(145px, calc(5.625vw + 122.5px), 194px);
-  --category-logo-width: min(clamp(230px, calc(35vw + 130px), 580px), max(180px, 70svh));
+  --category-logo-width: min(
+    clamp(230px, calc(35vw + 130px), 580px),
+    max(180px, 70svh)
+  );
   --category-label-width: clamp(110px, 30vw, 240px);
   --category-tile-height-limit: max(120px, calc(50svh - 92px));
   --category-nav-icon-size: clamp(44px, 6.7vw, 64px);
@@ -204,7 +228,10 @@ body:has(.app-menu)::after {
 }
 
 .app-categories :is(.category-grid, .category-image-grid) {
-  --category-track-width: min(var(--category-tile-width), var(--category-tile-height-limit));
+  --category-track-width: min(
+    var(--category-tile-width),
+    var(--category-tile-height-limit)
+  );
   display: grid;
   grid-template-columns: repeat(
     var(--category-columns),
@@ -220,7 +247,13 @@ body:has(.app-menu)::after {
     /* Both graphics are 3:1. Reserve space for them, the padding and the row gap. */
     --category-tile-height-limit: max(
       120px,
-      calc((100svh - var(--category-logo-width) / 3 - var(--category-label-width) / 3 - 46px) / 2)
+      calc(
+        (
+            100svh - var(--category-logo-width) / 3 -
+              var(--category-label-width) / 3 - 46px
+          ) /
+          2
+      )
     );
   }
 }
@@ -404,7 +437,9 @@ html:has(.learning-page) {
   border-radius: 18px;
   background: rgba(255, 253, 240, 0.88);
   /* Draw the frame inside the card without narrowing its contents. */
-  box-shadow: inset 0 0 0 2px #dfc17b, 0 3px 8px rgba(0, 0, 0, 0.12);
+  box-shadow:
+    inset 0 0 0 2px #dfc17b,
+    0 3px 8px rgba(0, 0, 0, 0.12);
   transition-duration: 180ms;
 }
 
@@ -439,8 +474,11 @@ html:has(.learning-page) {
   padding: 4px 8px;
   text-align: center;
   color: #17264f;
-  font: 800 clamp(14px, 2.5vw, 22px)/1.15 ui-rounded, "Arial Rounded MT Bold",
-    "Trebuchet MS", sans-serif;
+  font:
+    800 clamp(14px, 2.5vw, 22px)/1.15 ui-rounded,
+    "Arial Rounded MT Bold",
+    "Trebuchet MS",
+    sans-serif;
   overflow-wrap: anywhere;
 }
 
@@ -916,11 +954,16 @@ html:has(.learning-page) {
 
 .match-image {
   height: calc(
-    var(--match-image-scale, 1) * clamp(
-      54px,
-      (100svh - var(--words-logo-width) / 3 - var(--game-heading-height) - var(--match-controls-height) - var(--progress-bar-extra-height)) / var(--match-rows),
-      var(--match-image-max-height)
-    )
+    var(--match-image-scale, 1) *
+      clamp(
+        54px,
+        (
+            100svh - var(--words-logo-width) / 3 - var(--game-heading-height) -
+              var(--match-controls-height) - var(--progress-bar-extra-height)
+          ) /
+          var(--match-rows),
+        var(--match-image-max-height)
+      )
   );
   display: flex;
   align-items: center;
@@ -1130,7 +1173,13 @@ html:has(.learning-page) {
   margin: 0;
 }
 
-.app:is(.app-words, .app-quiz, .app-match, .app-listen-choose, .app-game-summary) {
+.app:is(
+  .app-words,
+  .app-quiz,
+  .app-match,
+  .app-listen-choose,
+  .app-game-summary
+) {
   --words-logo-width: min(406px, 41vw);
   --learning-game-graphic-width: clamp(78px, 19vw, 185px);
   max-width: none;
@@ -1151,11 +1200,19 @@ html:has(.learning-page) {
   --word-plaque-height: 36px;
 }
 
-:is(.app-words, .app-quiz, .app-match, .app-listen-choose, .app-game-summary) .header {
+:is(.app-words, .app-quiz, .app-match, .app-listen-choose, .app-game-summary)
+  .header {
   padding: 0;
 }
 
-.app:is(.app-words, .app-quiz, .app-match, .app-listen-choose, .app-game-summary) .logo {
+.app:is(
+    .app-words,
+    .app-quiz,
+    .app-match,
+    .app-listen-choose,
+    .app-game-summary
+  )
+  .logo {
   width: var(--words-logo-width);
 }
 
@@ -1190,7 +1247,17 @@ html:has(.learning-page) {
     /* Leave room for the header, two plaques, and the gaps around both rows. */
     --word-illustration-size: clamp(
       72px,
-      calc((100svh - var(--words-logo-width) / 3 - max(var(--learning-nav-target-size), var(--words-label-width) / 3) - 146px) / 2),
+      calc(
+        (
+            100svh - var(--words-logo-width) / 3 -
+              max(
+                var(--learning-nav-target-size),
+                var(--words-label-width) / 3
+              ) -
+              146px
+          ) /
+          2
+      ),
       160px
     );
   }
@@ -1203,7 +1270,13 @@ html:has(.learning-page) {
 }
 
 @media (width < 500px) {
-  .app:is(.app-words, .app-quiz, .app-match, .app-listen-choose, .app-game-summary) {
+  .app:is(
+    .app-words,
+    .app-quiz,
+    .app-match,
+    .app-listen-choose,
+    .app-game-summary
+  ) {
     --words-logo-width: 49.2vw;
   }
 
@@ -1227,7 +1300,13 @@ html:has(.learning-page) {
   --quiz-cream: rgba(255, 253, 240, 0.88);
   --quiz-gold: #dfc17b;
   --quiz-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
-  --game-heading-height: calc(max(var(--learning-nav-target-size), var(--learning-game-graphic-width) / 3) + 8px);
+  --game-heading-height: calc(
+    max(
+        var(--learning-nav-target-size),
+        var(--learning-game-graphic-width) / 3
+      ) +
+      8px
+  );
   --quiz-answer-height: clamp(44px, 8svh, 58px);
   grid-template-columns: max-content minmax(0, 1fr);
   row-gap: 8px;
@@ -1404,7 +1483,9 @@ html:has(.learning-page) {
   margin-bottom: 2px;
   border-radius: 999px;
   background-color: #fffdf0;
-  box-shadow: inset 0 0 0 1.5px #d9ad42, 0 1px 3px rgb(0 0 0 / 15%);
+  box-shadow:
+    inset 0 0 0 1.5px #d9ad42,
+    0 1px 3px rgb(0 0 0 / 15%);
   color: #233e69;
   font-size: 15px;
   font-weight: 700;
@@ -1451,7 +1532,11 @@ html:has(.learning-page) {
   height: clamp(
     92px,
     /* Reserve the logo, navigation, counters, progress, and two answer rows. */
-    calc(100svh - var(--words-logo-width) / 3 - var(--game-heading-height) - 104px - var(--progress-bar-extra-height) - 2 * var(--quiz-answer-height) - 4 * var(--game-gap)),
+    calc(
+        100svh - var(--words-logo-width) / 3 - var(--game-heading-height) -
+          104px - var(--progress-bar-extra-height) - 2 *
+          var(--quiz-answer-height) - 4 * var(--game-gap)
+      ),
     clamp(180px, max(42vw, calc(50svh - 140px)), 280px)
   );
   margin: 0;
@@ -1507,7 +1592,14 @@ html:has(.learning-page) {
   --listen-header-height: calc(var(--words-logo-width) / 3 + 12px);
   --listen-tile-height: clamp(
     68px,
-    calc((100svh - var(--listen-header-height) - var(--game-heading-height) - var(--listen-speaker-size) - 92px - var(--progress-bar-extra-height) - 4 * var(--game-gap)) / 2),
+    calc(
+      (
+          100svh - var(--listen-header-height) - var(--game-heading-height) -
+            var(--listen-speaker-size) - 92px -
+            var(--progress-bar-extra-height) - 4 * var(--game-gap)
+        ) /
+        2
+    ),
     150px
   );
 }
