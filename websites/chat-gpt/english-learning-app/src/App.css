@@ -1398,11 +1398,17 @@ html:has(.learning-page) {
 }
 
 .progress-bar-counter {
+  inline-size: min(100%, 4rem);
+  margin-inline-start: auto;
   margin-bottom: 2px;
+  border-radius: 999px;
+  background-color: #fffdf0;
+  box-shadow: inset 0 0 0 1.5px #d9ad42, 0 1px 3px rgb(0 0 0 / 15%);
   color: #233e69;
   font-size: 15px;
   font-weight: 700;
-  text-align: right;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .progress-bar-frame {
