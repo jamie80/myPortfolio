@@ -3,22 +3,17 @@ export type LearningItem = {
   image?: string;
 };
 
-export type CategoryName =
-  | "Animals"
-  | "Food"
-  | "Colors"
-  | "Numbers"
-  | "Family"
-  | "Body"
-  | "Toys"
-  | "Clothes";
+export type DifficultyLevel = 1 | 2 | 3 | 4 | 5 | 6;
 
 export type Category = {
-  name: CategoryName;
+  id: string;
+  name: string;
+  occurrence: number;
   description: string;
-  level: number;
-  colorIndex: number;
-  image?: string;
-  labelImage?: string;
+  level: DifficultyLevel;
   words: LearningItem[];
 };
+
+export function getCategoryDisplayName({ name, occurrence }: Category) {
+  return occurrence > 1 ? `${name} (${occurrence})` : name;
+}

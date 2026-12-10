@@ -4,29 +4,12 @@ import GameSummary, { GameLayout } from "./GameSummary";
 import ProgressBar from "./ProgressBar";
 import FittedText from "./FittedText";
 import "./App.css";
-import type { LearningItem, CategoryName } from "./types/category";
+import { getCategoryDisplayName } from "./types/category";
+import type { Category, DifficultyLevel, LearningItem } from "./types/category";
+import { categoryArtwork } from "./data/categoryArtwork";
 import { level1Categories } from "./data/level1";
 import { level2Categories } from "./data/level2";
 import { createRewardAudio } from "./rewardAudio";
-
-const categoryColors = [
-  { background: "#fff0d9", border: "#edc477" },
-  { background: "#ffe5ed", border: "#e9a9bf" },
-  { background: "#e2edff", border: "#a9c5ef" },
-  { background: "#e1f6e9", border: "#a8d8b8" },
-  { background: "#eee5ff", border: "#c5adeb" },
-  { background: "#fff0e5", border: "#e9c1a2" },
-  { background: "#e1f3f5", border: "#a5d1d7" },
-  { background: "#f5e9f8", border: "#d6b5df" },
-  { background: "#f5f0d9", border: "#d8cc8e" },
-  { background: "#e8f0e1", border: "#b7cda5" },
-  { background: "#fce8df", border: "#e5b6a4" },
-  { background: "#e8e8fa", border: "#b8b8df" },
-  { background: "#e4f0e8", border: "#a9cbb5" },
-  { background: "#f9e8ef", border: "#dfb2c5" },
-  { background: "#e7edf7", border: "#b5c5df" },
-  { background: "#f4ebdf", border: "#d8c0a1" },
-];
 
 const levels = [
   {
@@ -59,7 +42,7 @@ const levels = [
     name: "Advanced",
     image: "/images/levels/level6-owl.webp",
   },
-];
+] satisfies { number: DifficultyLevel; name: string; image: string }[];
 
 const categories = [...level1Categories, ...level2Categories];
 
@@ -136,25 +119,18 @@ const initialListenChooseResult = {
 };
 
 function App() {
-  const [showLearning, setShowLearning] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<CategoryName | null>(
-    "Animals",
-  );
-  const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<Category["id"] | null>(null);
+  const [selectedLevel, setSelectedLevel] = useState<DifficultyLevel | null>(null);
 
   const selectedCategoryData = categories.find(
-    (category) =>
-      category.name === selectedCategory && category.level === selectedLevel,
+    (category) => category.id === selectedCategoryId,
   );
+  const showLearning = selectedCategoryData !== undefined;
   const currentItems = selectedCategoryData?.words ?? [];
 
   const visibleCategories = categories.filter(
     (category) => category.level === selectedLevel,
   );
-  const useCategoryImageButtons = selectedLevel === 1;
-  const categoryGridClass = useCategoryImageButtons
-    ? "category-image-grid"
-    : "category-grid";
   const [rewardAudio] = useState(createRewardAudio);
 
   const speakWord = useCallback((word: string) => {
@@ -282,8 +258,7 @@ function App() {
 
   const goToCategories = () => {
     goToWords();
-    setShowLearning(false);
-    setSelectedCategory(null);
+    setSelectedCategoryId(null);
   };
 
   const goHome = () => {
@@ -494,7 +469,9 @@ function App() {
     }
   };
 
-  if (showLearning) {
+  if (selectedCategoryData) {
+    const categoryName = getCategoryDisplayName(selectedCategoryData);
+    const artwork = categoryArtwork.get(selectedCategoryData.name);
     const quizImage = "/images/games/quiz.webp";
     const matchImage = "/images/games/match.webp";
     const listenChooseImage = "/images/games/listen-and-choose.webp";
@@ -781,16 +758,23 @@ function App() {
                 <div className="categories-heading graphic-heading workspace-heading">
                   <Navigation onHome={goHome} onCategories={goToCategories} />
                   <h1 id="words-heading">
-                    {selectedCategoryData?.labelImage ? (
-                      <img
-                        className="heading-label"
-                        src={selectedCategoryData.labelImage}
-                        alt={selectedCategoryData.name}
-                        width={768}
-                        height={256}
-                      />
+                    {artwork ? (
+                      <>
+                        <img
+                          className="heading-label"
+                          src={artwork.heading}
+                          alt={categoryName}
+                          width={768}
+                          height={256}
+                        />
+                        {selectedCategoryData.occurrence > 1 && (
+                          <span className="category-heading-occurrence" aria-hidden="true">
+                            ({selectedCategoryData.occurrence})
+                          </span>
+                        )}
+                      </>
                     ) : (
-                      selectedCategoryData?.name
+                      categoryName
                     )}
                   </h1>
                 </div>
@@ -861,12 +845,11 @@ function App() {
                 height={256}
               />
             </h1>
-            {!useCategoryImageButtons && <p>Choose a category</p>}
           </div>
         )}
 
         <div
-          className={selectedLevel === null ? "level-grid" : categoryGridClass}
+          className={selectedLevel === null ? "level-grid" : "category-image-grid"}
         >
           {selectedLevel === null
             ? levels.map((level) => (
@@ -883,55 +866,33 @@ function App() {
                 </button>
               ))
             : visibleCategories.map((category) => {
-                const openCategory = () => {
-                  setSelectedCategory(category.name);
-                  setShowLearning(true);
-                };
-
-                if (useCategoryImageButtons && category.image) {
-                  return (
-                    <button
-                      type="button"
-                      className="image-menu-button"
-                      aria-label={category.name}
-                      key={category.name}
-                      onClick={openCategory}
-                    >
-                      <img src={category.image} alt="" />
-                    </button>
-                  );
-                }
+                const artwork = categoryArtwork.get(category.name);
 
                 return (
-                  <article
-                    className="category-card"
-                    style={{
-                      backgroundColor:
-                        categoryColors[category.colorIndex].background,
-                      borderColor: categoryColors[category.colorIndex].border,
-                    }}
-                    key={category.name}
-                    onClick={openCategory}
+                  <button
+                    type="button"
+                    className="image-menu-button category-tile"
+                    aria-label={getCategoryDisplayName(category)}
+                    key={category.id}
+                    onClick={() => setSelectedCategoryId(category.id)}
                   >
-                    {category.image && (
-                      <img
-                        className="category-image"
-                        src={category.image}
-                        alt=""
-                      />
+                    {artwork ? (
+                      <img src={artwork.tile} alt="" />
+                    ) : (
+                      <span className="category-text-tile">
+                        <FittedText text={category.name} />
+                      </span>
                     )}
-                    <h3>{category.name}</h3>
-                  </article>
+                    {category.occurrence > 1 && (
+                      <span className="category-occurrence-badge" aria-hidden="true">
+                        {category.occurrence}
+                      </span>
+                    )}
+                  </button>
                 );
               })}
         </div>
       </section>
-
-      {selectedLevel !== null && !useCategoryImageButtons && (
-        <footer>
-          <p>Made for curious minds 💛</p>
-        </footer>
-      )}
     </main>
   );
 }

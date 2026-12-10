@@ -2,12 +2,11 @@ import type { Category } from "../types/category";
 
 export const level1Categories: Category[] = [
   {
+    id: "animals-1",
     name: "Animals",
+    occurrence: 1,
     description: "Meet the animals!",
     level: 1,
-    colorIndex: 0,
-    image: "/images/categories/level1/animals.webp",
-    labelImage: "/images/labels/categories/animals-label.webp",
     words: [
       { name: "Lion", image: "/images/level1/Lion.webp" },
       { name: "Elephant", image: "/images/level1/Elephant.webp" },
@@ -20,12 +19,11 @@ export const level1Categories: Category[] = [
     ],
   },
   {
+    id: "food-1",
     name: "Food",
+    occurrence: 1,
     description: "Yummy English words!",
     level: 1,
-    colorIndex: 1,
-    image: "/images/categories/level1/food.webp",
-    labelImage: "/images/labels/categories/food-label.webp",
     words: [
       { name: "Apple", image: "/images/level1/Apple.webp" },
       { name: "Banana", image: "/images/level1/Banana.webp" },
@@ -38,12 +36,11 @@ export const level1Categories: Category[] = [
     ],
   },
   {
+    id: "colors-1",
     name: "Colors",
+    occurrence: 1,
     description: "Discover the colors!",
     level: 1,
-    colorIndex: 2,
-    image: "/images/categories/level1/colors.webp",
-    labelImage: "/images/labels/categories/colors-label.webp",
     words: [
       { name: "Red", image: "/images/level1/Red.webp" },
       { name: "Blue", image: "/images/level1/Blue.webp" },
@@ -56,12 +53,11 @@ export const level1Categories: Category[] = [
     ],
   },
   {
+    id: "numbers-1",
     name: "Numbers",
+    occurrence: 1,
     description: "Count in English!",
     level: 1,
-    colorIndex: 3,
-    image: "/images/categories/level1/numbers.webp",
-    labelImage: "/images/labels/categories/numbers-label.webp",
     words: [
       { name: "One", image: "/images/level1/One.webp" },
       { name: "Two", image: "/images/level1/Two.webp" },
@@ -74,12 +70,11 @@ export const level1Categories: Category[] = [
     ],
   },
   {
+    id: "family-1",
     name: "Family",
+    occurrence: 1,
     description: "Meet the family!",
     level: 1,
-    colorIndex: 4,
-    image: "/images/categories/level1/family.webp",
-    labelImage: "/images/labels/categories/family-label.webp",
     words: [
       { name: "Mother", image: "/images/level1/Mother.webp" },
       { name: "Father", image: "/images/level1/Father.webp" },
@@ -92,12 +87,11 @@ export const level1Categories: Category[] = [
     ],
   },
   {
+    id: "body-1",
     name: "Body",
+    occurrence: 1,
     description: "Learn the parts of the body!",
     level: 1,
-    colorIndex: 5,
-    image: "/images/categories/level1/body.webp",
-    labelImage: "/images/labels/categories/body-label.webp",
     words: [
       { name: "Head", image: "/images/level1/Head.webp" },
       { name: "Eye", image: "/images/level1/Eye.webp" },
@@ -110,12 +104,11 @@ export const level1Categories: Category[] = [
     ],
   },
   {
+    id: "toys-1",
     name: "Toys",
+    occurrence: 1,
     description: "Let's play with toys!",
     level: 1,
-    colorIndex: 6,
-    image: "/images/categories/level1/toys.webp",
-    labelImage: "/images/labels/categories/toys-label.webp",
     words: [
       { name: "Teddy bear", image: "/images/level1/Teddy bear.webp" },
       { name: "Ball", image: "/images/level1/Ball.webp" },
@@ -128,12 +121,11 @@ export const level1Categories: Category[] = [
     ],
   },
   {
+    id: "clothes-1",
     name: "Clothes",
+    occurrence: 1,
     description: "Learn the names of clothes!",
     level: 1,
-    colorIndex: 7,
-    image: "/images/categories/level1/clothes.webp",
-    labelImage: "/images/labels/categories/clothes-label.webp",
     words: [
       { name: "T-shirt", image: "/images/level1/T-shirt.webp" },
       { name: "Trousers", image: "/images/level1/Trousers.webp" },

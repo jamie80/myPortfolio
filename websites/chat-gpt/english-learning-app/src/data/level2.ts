@@ -2,10 +2,11 @@ import type { Category } from "../types/category";
 
 export const level2Categories: Category[] = [
   {
+    id: "animals-2",
     name: "Animals",
+    occurrence: 2,
     description: "Wild animals",
     level: 2,
-    colorIndex: 0,
     words: [
       { name: "Wolf", image: "/images/level2/Wolf.webp" },
       { name: "Kangaroo", image: "/images/level2/Kangaroo.webp" },
