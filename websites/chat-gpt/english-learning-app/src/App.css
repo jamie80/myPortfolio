@@ -41,27 +41,28 @@ body {
 /* MENU BACKGROUND */
 
 body:has(.app-menu) {
+  --muted-background-overlay: rgba(59, 86, 117, 0.35);
   isolation: isolate;
 }
 
-body:has(.app-words, .app-quiz, .app-match, .app-listen-choose, .app-game-summary) {
-  --landscape-overlay: rgb(255 255 255 / 50%);
-  --landscape-saturation: 35%;
-}
-
-body:has(.app-menu)::before {
-  --overlay-color: var(--landscape-overlay, rgb(255 255 255 / 35%));
+body:has(.app-menu)::before,
+body:has(.app-menu)::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
-  background-image:
-    linear-gradient(var(--overlay-color), var(--overlay-color)),
-    url("/images/backgrounds/kedumi-background.webp");
+}
+
+body:has(.app-menu)::before {
+  background-image: url("/images/backgrounds/kedumi-background.webp");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  filter: saturate(var(--landscape-saturation, 50%));
+  filter: saturate(0.4);
+}
+
+body:has(.app-menu)::after {
+  background-color: var(--muted-background-overlay);
 }
 
 #root:has(> .app-menu) {
@@ -958,9 +959,21 @@ html:has(.learning-page) {
   font-size: clamp(15px, 2.5vw, 21px);
   font-weight: bold;
   cursor: grab;
+  touch-action: none;
   user-select: none;
   overflow-wrap: anywhere;
 }
+
+.match-word.dragging {
+  position: relative;
+  z-index: 1;
+  cursor: grabbing;
+}
+
+.match-word[data-matched="true"] {
+  visibility: hidden;
+}
+
 .match-drop-zone.matched {
   border: 2px solid #8bc9a0;
   background: #e1f6e9;

@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import type { PointerEvent } from "react";
 import GameSummary, { GameLayout } from "./GameSummary";
 import ProgressBar from "./ProgressBar";
 import "./App.css";
@@ -192,7 +193,13 @@ function App() {
   const [matchOrder, setMatchOrder] = useState<number[]>([]);
   const [matchRound, setMatchRound] = useState(0);
   const [matchedItems, setMatchedItems] = useState<number[]>([]);
-  const [draggedItem, setDraggedItem] = useState<number | null>(null);
+  const matchGrid = useRef<HTMLDivElement>(null);
+  const matchDrag = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    offsetY: number;
+  } | null>(null);
   const [matchWords, setMatchWords] = useState<number[]>([]);
   const [matchRoundComplete, setMatchRoundComplete] = useState(false);
   const [matchCorrectCount, setMatchCorrectCount] = useState(0);
@@ -230,7 +237,6 @@ function App() {
     setMatchOrder([]);
     setMatchRound(0);
     setMatchedItems([]);
-    setDraggedItem(null);
     setMatchWords([]);
     setMatchRoundComplete(false);
     setMatchCorrectCount(0);
@@ -371,6 +377,10 @@ function App() {
     return () => clearTimeout(timer);
   }, [showMatch, matchRoundComplete, matchRound, matchOrder]);
 
+  useEffect(() => {
+    if (!showMatch) matchDrag.current = null;
+  }, [showMatch]);
+
   const startMatch = () => {
     rewardAudio.stop();
     rewardAudio.unlock();
@@ -383,9 +393,72 @@ function App() {
     setMatchCorrectCount(0);
     setMatchIncorrectCount(0);
     setMatchIncorrectItem(null);
-    setDraggedItem(null);
     setMatchWords(shuffleArray(randomOrder.slice(0, 4)));
     setShowMatch(true);
+  };
+
+  const startMatchDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 || matchDrag.current) return;
+
+    const word = event.currentTarget;
+    word.setPointerCapture(event.pointerId);
+    matchDrag.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      offsetY: event.clientY - word.getBoundingClientRect().top,
+    };
+    word.classList.add("dragging");
+    setMatchIncorrectItem(null);
+  };
+
+  const moveMatchDrag = (event: PointerEvent<HTMLDivElement>) => {
+    const drag = matchDrag.current;
+    if (drag?.pointerId !== event.pointerId) return;
+
+    event.currentTarget.style.translate =
+      `${event.clientX - drag.startX}px ${event.clientY - drag.startY}px`;
+  };
+
+  const finishMatchDrag = (
+    event: PointerEvent<HTMLDivElement>,
+    wordIndex?: number,
+  ) => {
+    const drag = matchDrag.current;
+    if (drag?.pointerId !== event.pointerId) return;
+
+    matchDrag.current = null;
+    event.currentTarget.classList.remove("dragging");
+    event.currentTarget.style.translate = "";
+    if (wordIndex === undefined || !matchGrid.current) return;
+
+    const { clientX, clientY } = event;
+    const zones = matchGrid.current.querySelectorAll<HTMLElement>("[data-match-index]");
+
+    // The lower row takes precedence from the top of its answer field onward.
+    // Each column is limited to the visible width of its answer field.
+    for (const zone of Array.from(zones).reverse()) {
+      const { left, right, top, bottom, height } = zone.getBoundingClientRect();
+      if (clientX < left || clientX >= right || clientY < top) continue;
+      if (clientY > bottom && clientY - drag.offsetY > top + height / 2) return;
+
+      const itemIndex = Number(zone.dataset.matchIndex);
+      if (matchedItems.includes(itemIndex)) return;
+      if (wordIndex !== itemIndex) {
+        setMatchIncorrectCount((prev) => prev + 1);
+        setMatchIncorrectItem(itemIndex);
+        return;
+      }
+
+      const newMatchedItems = [...matchedItems, itemIndex];
+      setMatchedItems(newMatchedItems);
+      setMatchCorrectCount((prev) => prev + 1);
+      speakWord(currentItems[itemIndex].name);
+      if (matchWords.every((word) => newMatchedItems.includes(word))) {
+        setMatchRoundComplete(true);
+      }
+      return;
+    }
   };
 
   if (showLearning) {
@@ -473,7 +546,7 @@ function App() {
                   <span>✕ {matchIncorrectCount}</span>
                 </div>
                 <ProgressBar completed={matchedPairCount} total={matchOrder.length} />
-                <div className="match-grid">
+                <div className="match-grid" ref={matchGrid}>
                   {matchOrder
                     .slice(matchRound * 4, matchRound * 4 + 4)
                     .map((itemIndex) => (
@@ -490,41 +563,7 @@ function App() {
                                 ? "incorrect"
                                 : ""
                           }`}
-                          onDragOver={(event) => event.preventDefault()}
-                          onDrop={(event) => {
-                            event.preventDefault();
-
-                            if (
-                              draggedItem === itemIndex &&
-                              !matchedItems.includes(itemIndex)
-                            ) {
-                              const newMatchedItems = [
-                                ...matchedItems,
-                                itemIndex,
-                              ];
-
-                              setMatchedItems(newMatchedItems);
-                              setMatchCorrectCount((prev) => prev + 1);
-                              speakWord(currentItems[itemIndex].name);
-
-                              if (
-                                matchWords.every((word) =>
-                                  newMatchedItems.includes(word),
-                                )
-                              ) {
-                                setMatchRoundComplete(true);
-                              }
-                            } else if (
-                              draggedItem !== null &&
-                              draggedItem !== itemIndex &&
-                              !matchedItems.includes(itemIndex)
-                            ) {
-                              setMatchIncorrectCount((prev) => prev + 1);
-                              setMatchIncorrectItem(itemIndex);
-                            }
-
-                            setDraggedItem(null);
-                          }}
+                          data-match-index={itemIndex}
                         >
                           {matchedItems.includes(itemIndex) &&
                             currentItems[itemIndex].name}
@@ -533,22 +572,21 @@ function App() {
                     ))}
                 </div>
                 <div className="match-words">
-                  {matchWords
-                    .filter((itemIndex) => !matchedItems.includes(itemIndex))
-                    .map((itemIndex) => (
-                      <div
-                        className="match-word"
-                        key={itemIndex}
-                        draggable
-                        onDragStart={() => {
-                          setMatchIncorrectItem(null);
-                          setDraggedItem(itemIndex);
-                        }}
-                        onDragEnd={() => setDraggedItem(null)}
-                      >
-                        {currentItems[itemIndex].name}
-                      </div>
-                    ))}
+                  {matchWords.map((itemIndex) => (
+                    <div
+                      className="match-word"
+                      key={itemIndex}
+                      data-matched={matchedItems.includes(itemIndex)}
+                      inert={matchedItems.includes(itemIndex)}
+                      onPointerDown={startMatchDrag}
+                      onPointerMove={moveMatchDrag}
+                      onPointerUp={(event) => finishMatchDrag(event, itemIndex)}
+                      onPointerCancel={finishMatchDrag}
+                      onLostPointerCapture={finishMatchDrag}
+                    >
+                      {currentItems[itemIndex].name}
+                    </div>
+                  ))}
                 </div>
               </div>
             </GameLayout>
