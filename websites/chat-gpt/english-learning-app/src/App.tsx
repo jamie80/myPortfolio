@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import type { PointerEvent } from "react";
 import GameSummary, { GameLayout } from "./GameSummary";
 import ProgressBar from "./ProgressBar";
@@ -157,7 +157,7 @@ function App() {
     : "category-grid";
   const [rewardAudio] = useState(createRewardAudio);
 
-  const speakWord = (word: string) => {
+  const speakWord = useCallback((word: string) => {
     if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== "function") return;
 
     rewardAudio.stop();
@@ -168,7 +168,7 @@ function App() {
 
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utterance);
-  };
+  }, [rewardAudio]);
 
   // QUIZ STATE
 
@@ -186,6 +186,7 @@ function App() {
   const [listenChoosePosition, setListenChoosePosition] = useState(0);
   const [listenChooseOptions, setListenChooseOptions] = useState<number[][]>([]);
   const [listenChooseResult, setListenChooseResult] = useState(initialListenChooseResult);
+  const listenChooseSpeechTimer = useRef<number | undefined>(undefined);
   const {
     selectedAnswer: listenChooseSelectedAnswer,
     correctCount: listenChooseCorrectCount,
@@ -216,6 +217,31 @@ function App() {
     listenChooseOrder.length > 0;
   const showListenChooseQuestion =
     showListenChoose && listenChoosePosition < listenChooseOrder.length;
+  const activeListenChooseWord =
+    showListenChooseQuestion && listenChooseSelectedAnswer === null
+      ? currentItems[listenChooseOrder[listenChoosePosition]]?.name
+      : undefined;
+
+  const clearListenChooseSpeechTimer = useCallback(() => {
+    window.clearTimeout(listenChooseSpeechTimer.current);
+    listenChooseSpeechTimer.current = undefined;
+  }, []);
+
+  const stopListenChooseSpeech = useCallback(() => {
+    clearListenChooseSpeechTimer();
+    window.speechSynthesis?.cancel();
+  }, [clearListenChooseSpeechTimer]);
+
+  useEffect(() => {
+    if (!activeListenChooseWord) return;
+
+    listenChooseSpeechTimer.current = window.setTimeout(() => {
+      listenChooseSpeechTimer.current = undefined;
+      speakWord(activeListenChooseWord);
+    }, 300);
+
+    return stopListenChooseSpeech;
+  }, [activeListenChooseWord, listenChoosePosition, speakWord, stopListenChooseSpeech]);
 
   const resetQuiz = () => {
     setQuizOrder([]);
@@ -248,10 +274,10 @@ function App() {
   };
 
   const goToWords = () => {
+    stopListenChooseSpeech();
     resetQuiz();
     resetListenChoose();
     resetMatch();
-    window.speechSynthesis?.cancel();
   };
 
   const goToCategories = () => {
@@ -308,6 +334,7 @@ function App() {
       return;
     }
 
+    stopListenChooseSpeech();
     const correct = answer === listenChooseOrder[listenChoosePosition];
     setListenChooseResult((result) => {
       if (result.selectedAnswer !== null) return result;
@@ -626,11 +653,11 @@ function App() {
                   className="image-menu-button listen-speaker"
                   type="button"
                   aria-label="Listen"
-                  onClick={() =>
-                    speakWord(
-                      currentItems[listenChooseOrder[listenChoosePosition]].name,
-                    )
-                  }
+                  onClick={() => {
+                    if (!activeListenChooseWord) return;
+                    clearListenChooseSpeechTimer();
+                    speakWord(activeListenChooseWord);
+                  }}
                 >
                   <img src="/images/games/listen-speaker.webp" alt="" />
                 </button>
